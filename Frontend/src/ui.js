@@ -6,6 +6,7 @@ import { useParams } from 'react-router-dom';
 import {
   Activity,
   ArrowLeft,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -16,9 +17,11 @@ import {
   Gauge,
   GitBranch,
   Globe,
+  LayoutGrid,
   LoaderCircle,
   LogIn,
   LogOut,
+  Maximize2,
   MessageSquare,
   Pause,
   Pencil,
@@ -28,7 +31,10 @@ import {
   Sparkles,
   Stethoscope,
   Timer,
+  Trash2,
   Type,
+  Undo2,
+  Wand2,
   Webhook,
   Workflow,
 } from 'lucide-react';
@@ -87,6 +93,7 @@ const selector = (state) => ({
   nodes: state.nodes,
   edges: state.edges,
   nodeIDs: state.nodeIDs,
+  history: state.history,
   getNodeID: state.getNodeID,
   addNode: state.addNode,
   onNodesChange: state.onNodesChange,
@@ -103,6 +110,8 @@ const selector = (state) => ({
   setEdges: state.setEdges,
   toggleSpeed: state.toggleSpeed,
   applyDoctorFix: state.applyDoctorFix,
+  undo: state.undo,
+  replaceGraphWithHistory: state.replaceGraphWithHistory,
 });
 
 function safeJson(value) {
@@ -118,21 +127,26 @@ function severityClass(severity) {
   return String(severity || 'info').toLowerCase();
 }
 
-function DeployModal({ pipelineId, onClose }) {
-  const [tab, setTab] = useState('chatbot');
+function DeployModal({ pipelineId, initialTab = 'chatbot', onClose }) {
+  const [tab, setTab] = useState(initialTab);
+  const [copiedKey, setCopiedKey] = useState('');
   const chatUrl = `http://localhost:3000/chat/${pipelineId || '{id}'}`;
   const curlSnippet = `curl -X POST http://localhost:8081/api/v1/pipelines/${pipelineId || '{id}'}/execute \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"inputs": {"request": "My question"}}'`;
   const iframeSnippet = `<iframe src="${chatUrl}" width="100%" height="600px"></iframe>`;
-  const copy = (text) => { navigator.clipboard.writeText(text); };
+  const copy = (key, text) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((cur) => (cur === key ? '' : cur)), 1800);
+  };
   return (
     <div className="pipeline-modal-backdrop" onClick={onClose}>
       <div className="pipeline-modal deploy-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className="pipeline-modal-header">
           <h3>Deploy Workflow</h3>
-          <button type="button" className="pipeline-modal-close" onClick={onClose}>×</button>
+          <button type="button" className="pipeline-modal-close" onClick={onClose} aria-label="Close deploy modal">×</button>
         </div>
         <div className="deploy-tabs">
           <button type="button" className={tab === 'chatbot' ? 'active' : ''} onClick={() => setTab('chatbot')}>
@@ -149,12 +163,16 @@ function DeployModal({ pipelineId, onClose }) {
               <label className="deploy-label">Chatbot URL</label>
               <div className="deploy-code-wrap">
                 <code>{chatUrl}</code>
-                <button type="button" onClick={() => copy(chatUrl)}>Copy</button>
+                <button type="button" onClick={() => copy('url', chatUrl)}>
+                  {copiedKey === 'url' ? <><Check size={11} /> Copied</> : 'Copy'}
+                </button>
               </div>
               <label className="deploy-label">Embed Snippet</label>
               <div className="deploy-code-wrap">
                 <code>{iframeSnippet}</code>
-                <button type="button" onClick={() => copy(iframeSnippet)}>Copy</button>
+                <button type="button" onClick={() => copy('iframe', iframeSnippet)}>
+                  {copiedKey === 'iframe' ? <><Check size={11} /> Copied</> : 'Copy'}
+                </button>
               </div>
             </>
           ) : (
@@ -163,7 +181,9 @@ function DeployModal({ pipelineId, onClose }) {
               <label className="deploy-label">cURL Example</label>
               <div className="deploy-code-wrap deploy-code-wrap--tall">
                 <code>{curlSnippet}</code>
-                <button type="button" onClick={() => copy(curlSnippet)}>Copy</button>
+                <button type="button" onClick={() => copy('curl', curlSnippet)}>
+                  {copiedKey === 'curl' ? <><Check size={11} /> Copied</> : 'Copy'}
+                </button>
               </div>
             </>
           )}
@@ -185,7 +205,9 @@ export const PipelineUI = ({ onBack, onLogout }) => {
   const [workflowTitle, setWorkflowTitle] = useState('Untitled Workflow');
   const [editingTitle, setEditingTitle] = useState(false);
   const [deployOpen, setDeployOpen] = useState(false);
+  const [deployInitialTab, setDeployInitialTab] = useState('chatbot');
   const [deployMenuOpen, setDeployMenuOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
   const [doctor, setDoctor] = useState({ score: 100, issues: [] });
   const [estimate, setEstimate] = useState(null);
@@ -199,9 +221,9 @@ export const PipelineUI = ({ onBack, onLogout }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pipelineList, setPipelineList] = useState([]);
   const {
-    nodes, edges, nodeIDs, getNodeID, addNode, onNodesChange, onEdgesChange, onConnect,
+    nodes, edges, nodeIDs, history, getNodeID, addNode, onNodesChange, onEdgesChange, onConnect,
     currentRun, replayIndex, playing, speed, setCurrentRun, setReplayIndex, setPlaying,
-    setNodes, setEdges, toggleSpeed, applyDoctorFix,
+    setNodes, setEdges, toggleSpeed, applyDoctorFix, undo, replaceGraphWithHistory,
   } = useStore(selector, shallow);
 
   const graph = useMemo(() => ({ nodes, edges }), [nodes, edges]);
@@ -526,6 +548,106 @@ export const PipelineUI = ({ onBack, onLogout }) => {
   const scoreLabel = typeof doctor.score === 'number' ? doctor.score : 0;
   const visibleIssues = doctor.issues.filter((issue) => !fixedIssues.includes(issue.id));
 
+  const autoArrange = useCallback(() => {
+    if (!nodes.length) return;
+    const adj = new Map(nodes.map((n) => [n.id, []]));
+    const inDeg = new Map(nodes.map((n) => [n.id, 0]));
+    edges.forEach((e) => {
+      if (adj.has(e.source) && inDeg.has(e.target)) {
+        adj.get(e.source).push(e.target);
+        inDeg.set(e.target, inDeg.get(e.target) + 1);
+      }
+    });
+    const depth = new Map(nodes.map((n) => [n.id, 0]));
+    const queue = nodes.filter((n) => inDeg.get(n.id) === 0).map((n) => n.id);
+    const seen = new Set();
+    while (queue.length) {
+      const cur = queue.shift();
+      if (seen.has(cur)) continue;
+      seen.add(cur);
+      const curDepth = depth.get(cur) || 0;
+      (adj.get(cur) || []).forEach((nxt) => {
+        depth.set(nxt, Math.max(depth.get(nxt) || 0, curDepth + 1));
+        inDeg.set(nxt, inDeg.get(nxt) - 1);
+        if (inDeg.get(nxt) <= 0) queue.push(nxt);
+      });
+    }
+    const columns = new Map();
+    nodes.forEach((n) => {
+      const col = depth.get(n.id) || 0;
+      if (!columns.has(col)) columns.set(col, []);
+      columns.get(col).push(n);
+    });
+    const arranged = [];
+    Array.from(columns.keys()).sort((a, b) => a - b).forEach((col) => {
+      const colNodes = columns.get(col);
+      const startY = -((colNodes.length - 1) * 320) / 2;
+      colNodes.forEach((n, rowIdx) => {
+        arranged.push({ ...n, position: { x: col * 390 + 60, y: startY + rowIdx * 320 + 180 } });
+      });
+    });
+    replaceGraphWithHistory(arranged, edges);
+    window.setTimeout(() => flowInstanceRef.current?.fitView({ padding: 0.25, duration: 350 }), 40);
+    setToast('Canvas auto-arranged');
+  }, [nodes, edges, replaceGraphWithHistory]);
+
+  const loadStarterFlow = useCallback(() => {
+    const inId = getNodeID('customInput');
+    const txtId = getNodeID('text');
+    const llmId = getNodeID('llm');
+    const outId = getNodeID('customOutput');
+    const starterNodes = [
+      { id: inId, type: 'customInput', position: { x: 60, y: 120 }, data: { id: inId, nodeType: 'customInput', inputName: 'user_query', inputType: 'Text' } },
+      { id: txtId, type: 'text', position: { x: 440, y: 120 }, data: { id: txtId, nodeType: 'text', text: 'Answer clearly and concisely:\n{{user_query}}' } },
+      { id: llmId, type: 'llm', position: { x: 820, y: 60 }, data: { id: llmId, nodeType: 'llm', model: 'GPT-4o', system: 'You are a helpful AI assistant.', prompt: '{{input}}', maxTokens: '512' } },
+      { id: outId, type: 'customOutput', position: { x: 1200, y: 120 }, data: { id: outId, nodeType: 'customOutput', outputName: 'answer', outputType: 'Text', formatOutput: true } },
+    ];
+    const starterEdges = [
+      { id: `e-${inId}-${txtId}`, source: inId, sourceHandle: 'output', target: txtId, targetHandle: 'user_query', type: 'pipeline' },
+      { id: `e-${txtId}-${llmId}`, source: txtId, sourceHandle: 'output', target: llmId, targetHandle: 'prompt', type: 'pipeline' },
+      { id: `e-${llmId}-${outId}`, source: llmId, sourceHandle: 'response', target: outId, targetHandle: 'value', type: 'pipeline' },
+    ];
+    replaceGraphWithHistory(starterNodes, starterEdges);
+    setWorkflowTitle('AI Support Assistant');
+    window.setTimeout(() => flowInstanceRef.current?.fitView({ padding: 0.22, duration: 350 }), 60);
+    setToast('Starter workflow loaded');
+  }, [getNodeID, replaceGraphWithHistory]);
+
+  const handleClearCanvas = () => {
+    if (!confirmClear) {
+      setConfirmClear(true);
+      window.setTimeout(() => setConfirmClear(false), 2600);
+      return;
+    }
+    replaceGraphWithHistory([], []);
+    setConfirmClear(false);
+    setToast('Canvas cleared (Cmd/Ctrl+Z to undo)');
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      const mod = event.metaKey || event.ctrlKey;
+      if (!mod) return;
+      const tag = document.activeElement?.tagName;
+      const isEditing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        if (busy === '') save();
+      } else if (event.key === 'Enter' && !isEditing) {
+        event.preventDefault();
+        if (busy === '') run();
+      } else if (event.key.toLowerCase() === 'z' && !event.shiftKey && !isEditing) {
+        if (history.length > 0) {
+          event.preventDefault();
+          undo();
+          setToast('Undone');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   return (
     <main className="pipeline-shell">
       <header className="pipeline-topbar">
@@ -561,14 +683,16 @@ export const PipelineUI = ({ onBack, onLogout }) => {
           >
             <span /> Flow health {scoreLabel}
           </button>
-          <span className="draft-state"><i /> {draftSaved ? 'Draft saved' : 'Unsaved changes'}</span>
+          <span className={`draft-state ${draftSaved ? 'draft-state--saved' : 'draft-state--dirty'}`}>
+            <i /> {draftSaved ? 'Draft saved' : 'Unsaved changes'}
+          </span>
           <button type="button" className="pipeline-button pipeline-button--outline" onClick={load} disabled={busy !== ''}>
             {busy === 'load' ? 'Loading…' : 'Load'}
           </button>
-          <button type="button" className="pipeline-button pipeline-button--outline" onClick={save} disabled={busy !== ''}>
+          <button type="button" className="pipeline-button pipeline-button--outline" onClick={save} disabled={busy !== ''} title="Save draft (Ctrl+S)">
             {busy === 'save' ? 'Saving…' : 'Save'}
           </button>
-          <button type="button" className="pipeline-button pipeline-button--accent" onClick={run} disabled={busy !== ''}>
+          <button type="button" className="pipeline-button pipeline-button--accent" onClick={run} disabled={busy !== ''} title="Run pipeline (Ctrl+Enter)">
             {busy === 'run' ? <LoaderCircle className="spin" size={15} /> : <Play size={14} fill="currentColor" />}
             Run
           </button>
@@ -582,10 +706,10 @@ export const PipelineUI = ({ onBack, onLogout }) => {
             </button>
             {deployMenuOpen && (
               <div className="deploy-dropdown">
-                <button type="button" onClick={() => { setDeployOpen(true); setDeployMenuOpen(false); }}>
+                <button type="button" onClick={() => { setDeployInitialTab('chatbot'); setDeployOpen(true); setDeployMenuOpen(false); }}>
                   <MessageSquare size={13} /> Embeddable Chatbot
                 </button>
-                <button type="button" onClick={() => { setDeployOpen(true); setDeployMenuOpen(false); }}>
+                <button type="button" onClick={() => { setDeployInitialTab('api'); setDeployOpen(true); setDeployMenuOpen(false); }}>
                   <Code2 size={13} /> REST API Endpoint
                 </button>
               </div>
@@ -602,11 +726,57 @@ export const PipelineUI = ({ onBack, onLogout }) => {
         {/* ── Canvas ── */}
         <section className="pipeline-canvas-column" aria-label="Pipeline canvas">
           <div className="pipeline-canvas" ref={wrapperRef} onDrop={onDrop} onDragOver={(event) => event.preventDefault()}>
+            {/* Floating Canvas Quick Toolbar */}
+            <div className="canvas-toolbar" role="toolbar" aria-label="Canvas actions">
+              <button
+                type="button"
+                className="canvas-toolbar__btn"
+                onClick={() => { undo(); setToast('Undone'); }}
+                disabled={history.length === 0}
+                title="Undo (Ctrl+Z)"
+              >
+                <Undo2 size={13} /> Undo
+              </button>
+              <button
+                type="button"
+                className="canvas-toolbar__btn"
+                onClick={autoArrange}
+                disabled={nodes.length === 0}
+                title="Auto-arrange nodes into DAG layers"
+              >
+                <LayoutGrid size={13} /> Auto-layout
+              </button>
+              <button
+                type="button"
+                className="canvas-toolbar__btn"
+                onClick={() => flowInstanceRef.current?.fitView({ padding: 0.22, duration: 300 })}
+                disabled={nodes.length === 0}
+                title="Fit flow to screen"
+              >
+                <Maximize2 size={13} /> Fit
+              </button>
+              <span className="canvas-toolbar__sep" aria-hidden="true" />
+              <span className="canvas-toolbar__stat">{nodes.length} nodes · {edges.length} links</span>
+              {nodes.length > 0 && (
+                <button
+                  type="button"
+                  className={`canvas-toolbar__btn canvas-toolbar__btn--danger${confirmClear ? ' is-confirming' : ''}`}
+                  onClick={handleClearCanvas}
+                  title="Clear all nodes"
+                >
+                  <Trash2 size={13} /> {confirmClear ? 'Confirm clear?' : 'Clear'}
+                </button>
+              )}
+            </div>
+
             {nodes.length === 0 ? (
               <div className="pipeline-empty">
                 <span><Plus size={20} /></span>
                 <strong>Build your first flow</strong>
-                <small>Drag a node from the left panel or click it to place it on the canvas.</small>
+                <small>Drag a node from the left library, click to place, or start with a sample flow.</small>
+                <button type="button" className="pipeline-empty__cta" onClick={loadStarterFlow}>
+                  <Wand2 size={14} /> Load Sample AI Flow
+                </button>
               </div>
             ) : null}
             <ReactFlow
@@ -903,7 +1073,7 @@ export const PipelineUI = ({ onBack, onLogout }) => {
                     return (
                       <li key={pipe.id} className="pipeline-modal-item">
                         <div>
-                          <strong>Pipeline #{pipe.id}</strong>
+                          <strong>{pipe.name || `Pipeline #${pipe.id}`}</strong>
                           <small>{nodeCount} nodes • {edgeCount} connections</small>
                         </div>
                         <button
@@ -922,7 +1092,7 @@ export const PipelineUI = ({ onBack, onLogout }) => {
           </div>
         </div>
       ) : null}
-      {deployOpen ? <DeployModal pipelineId={pipelineId} onClose={() => setDeployOpen(false)} /> : null}
+      {deployOpen ? <DeployModal pipelineId={pipelineId} initialTab={deployInitialTab} onClose={() => setDeployOpen(false)} /> : null}
       {toast ? <div className="pipeline-toast" role="status">{toast}</div> : null}
     </main>
   );
