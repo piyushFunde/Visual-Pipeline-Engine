@@ -1,24 +1,14 @@
-import { Position } from 'reactflow';
+import { Position, Handle } from 'reactflow';
 import { Webhook } from 'lucide-react';
-import { Handle } from 'reactflow';
 import { useStore } from '../store';
+import { NodeHeader } from './NodeHeader';
 
 export function WebhookNode({ id, data }) {
   const update = useStore((s) => s.updateNodeField);
-  const removeNode = useStore((s) => s.removeNode);
   const runStatus = data?.runStatus;
   return (
     <div className={`vs-node vs-node--webhook${runStatus ? ` vs-node--${runStatus.toLowerCase()}` : ''}`}>
-      <div className="vs-node-header vs-node-header--webhook">
-        <div className="vs-node-header-left">
-          <span className="vs-node-icon"><Webhook size={14} /></span>
-          <span className="vs-node-title">Webhook Listener</span>
-          <span className="vs-node-id-chip">{id}</span>
-        </div>
-        <div className="vs-node-header-actions">
-          <button type="button" className="vs-node-action vs-node-action--delete nodrag" aria-label="Delete node" onClick={() => removeNode(id)}>✕</button>
-        </div>
-      </div>
+      <NodeHeader id={id} category="webhook" icon={Webhook} title="Webhook Listener" runtimeMs={data?.runtimeMs} />
 
       <p className="vs-node-desc">Listen for incoming events from external systems.</p>
 

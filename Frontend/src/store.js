@@ -130,11 +130,47 @@ export const useStore = create((set, get) => ({
       });
     },
     removeNode: (nodeId) => {
+      const { nodes, edges, history } = get();
       set({
-        nodes: get().nodes.filter((node) => node.id !== nodeId),
-        edges: get().edges.filter(
+        history: [...history.slice(-19), { nodes, edges }],
+        nodes: nodes.filter((node) => node.id !== nodeId),
+        edges: edges.filter(
           (edge) => edge.source !== nodeId && edge.target !== nodeId
         ),
+      });
+    },
+    duplicateNode: (nodeId) => {
+      const { nodes, edges, history, getNodeID } = get();
+      const source = nodes.find((node) => node.id === nodeId);
+      if (!source) return;
+      const type = source.type || source.data?.nodeType || 'text';
+      const newId = getNodeID(type);
+      const copy = {
+        ...source,
+        id: newId,
+        selected: false,
+        position: {
+          x: (source.position?.x || 0) + 44,
+          y: (source.position?.y || 0) + 44,
+        },
+        data: {
+          ...source.data,
+          id: newId,
+          runStatus: undefined,
+          runtimeMs: undefined,
+        },
+      };
+      set({
+        history: [...history.slice(-19), { nodes, edges }],
+        nodes: [...nodes, copy],
+      });
+    },
+    replaceGraphWithHistory: (nextNodes, nextEdges) => {
+      const { nodes, edges, history } = get();
+      set({
+        history: [...history.slice(-19), { nodes, edges }],
+        nodes: nextNodes,
+        edges: nextEdges,
       });
     },
     updateNodeField: (nodeId, fieldName, fieldValue) => {

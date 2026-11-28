@@ -52,6 +52,7 @@ export default function DashboardPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [actionMenu, setActionMenu] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const load = async () => {
     setLoading(true);
@@ -73,9 +74,13 @@ export default function DashboardPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this workflow?')) return;
+    if (confirmDeleteId !== id) {
+      setConfirmDeleteId(id);
+      return;
+    }
     await deletePipeline(id);
     setPipelines((prev) => prev.filter((p) => p.id !== id));
+    setConfirmDeleteId(null);
     setActionMenu(null);
   };
 
@@ -187,7 +192,10 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         className="dash-card-menu-btn"
-                        onClick={() => setActionMenu(actionMenu === pipe.id ? null : pipe.id)}
+                        onClick={() => {
+                          setConfirmDeleteId(null);
+                          setActionMenu(actionMenu === pipe.id ? null : pipe.id);
+                        }}
                         aria-label="Actions"
                       >
                         ···
@@ -204,7 +212,7 @@ export default function DashboardPage() {
                             <Download size={13} /> Export JSON
                           </button>
                           <button type="button" className="danger" onClick={() => handleDelete(pipe.id)}>
-                            <Trash2 size={13} /> Delete
+                            <Trash2 size={13} /> {confirmDeleteId === pipe.id ? 'Confirm delete?' : 'Delete'}
                           </button>
                         </div>
                       )}
@@ -234,7 +242,7 @@ export default function DashboardPage() {
       </main>
 
       {actionMenu && (
-        <div className="dash-overlay" onClick={() => setActionMenu(null)} />
+        <div className="dash-overlay" onClick={() => { setActionMenu(null); setConfirmDeleteId(null); }} />
       )}
     </div>
   );

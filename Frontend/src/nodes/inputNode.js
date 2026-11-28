@@ -1,26 +1,15 @@
-import { Position } from 'reactflow';
+import { Position, Handle } from 'reactflow';
 import { LogIn, Lightbulb } from 'lucide-react';
-import { Handle } from 'reactflow';
 import { useStore } from '../store';
+import { NodeHeader } from './NodeHeader';
 
 export function InputNode({ id, data }) {
   const update = useStore((s) => s.updateNodeField);
-  const removeNode = useStore((s) => s.removeNode);
   const runStatus = data?.runStatus;
 
   return (
     <div className={`vs-node vs-node--input${runStatus ? ` vs-node--${runStatus.toLowerCase()}` : ''}`}>
-      {/* Color-coded category header */}
-      <div className="vs-node-header vs-node-header--input">
-        <div className="vs-node-header-left">
-          <span className="vs-node-icon"><LogIn size={14} /></span>
-          <span className="vs-node-title">Input</span>
-          <span className="vs-node-id-chip">{id}</span>
-        </div>
-        <div className="vs-node-header-actions">
-          <button type="button" className="vs-node-action vs-node-action--delete nodrag" aria-label="Delete node" onClick={() => removeNode(id)}>✕</button>
-        </div>
-      </div>
+      <NodeHeader id={id} category="input" icon={LogIn} title="Input" runtimeMs={data?.runtimeMs} />
 
       <p className="vs-node-desc">Pass data of different types into your workflow</p>
 

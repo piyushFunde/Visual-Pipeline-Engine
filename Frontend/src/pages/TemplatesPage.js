@@ -25,25 +25,32 @@ export default function TemplatesPage() {
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cloning, setCloning] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     getTemplates()
       .then(setTemplates)
-      .catch(() => setTemplates([]))
+      .catch(() => {
+        setTemplates([]);
+        setError('Could not load templates. Make sure the backend is running.');
+      })
       .finally(() => setLoading(false));
   }, []);
 
   const cloneTemplate = async (tpl) => {
     setCloning(tpl.id);
+    setError('');
     try {
       const nodes = safeJson(tpl.nodes);
       const edges = safeJson(tpl.edges);
       const result = await savePipeline({ nodes, edges });
       if (result.status === 'success') {
         navigate(`/editor/${result.id}`);
+      } else {
+        setError(result.message || 'Failed to clone template.');
       }
     } catch {
-      alert('Failed to clone template. Make sure the backend is running.');
+      setError('Failed to clone template. Make sure the backend is running.');
     } finally {
       setCloning(null);
     }
@@ -60,6 +67,8 @@ export default function TemplatesPage() {
           <p>Start from a pre-built pipeline and customize it for your use case.</p>
         </div>
       </header>
+
+      {error ? <div className="pipeline-error" role="alert">{error}</div> : null}
 
       {loading ? (
         <div className="templates-empty">Loading templates…</div>
