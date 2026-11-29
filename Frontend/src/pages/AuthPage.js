@@ -17,6 +17,28 @@ function ReplayflowMark() {
   );
 }
 
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="auth-provider-icon auth-provider-icon--google">
+      <path fill="#4285F4" d="M19.6 10.23c0-.7-.06-1.37-.18-2.02H10v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.33 2.98-7.34Z" />
+      <path fill="#34A853" d="M10 20c2.7 0 4.96-.9 6.62-2.43l-3.24-2.51c-.9.6-2.05.95-3.38.95-2.6 0-4.8-1.76-5.59-4.13H1.06v2.59A10 10 0 0 0 10 20Z" />
+      <path fill="#FBBC05" d="M4.41 11.88A6 6 0 0 1 4.1 10c0-.65.11-1.29.31-1.88V5.53H1.06A10 10 0 0 0 0 10c0 1.61.39 3.14 1.06 4.47l3.35-2.59Z" />
+      <path fill="#EA4335" d="M10 3.98c1.47 0 2.78.5 3.82 1.49l2.87-2.87C14.96.99 12.7 0 10 0A10 10 0 0 0 1.06 5.53l3.35 2.59C5.2 5.74 7.4 3.98 10 3.98Z" />
+    </svg>
+  );
+}
+
+function MicrosoftMark() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="auth-provider-icon auth-provider-icon--microsoft">
+      <path fill="#f25022" d="M1 1h8.5v8.5H1z" />
+      <path fill="#7fba00" d="M10.5 1H19v8.5h-8.5z" />
+      <path fill="#00a4ef" d="M1 10.5h8.5V19H1z" />
+      <path fill="#ffb900" d="M10.5 10.5H19V19h-8.5z" />
+    </svg>
+  );
+}
+
 function Toast({ message, onDone }) {
   useEffect(() => {
     const timer = setTimeout(onDone, 3000);
@@ -241,10 +263,10 @@ export default function AuthPage() {
 
               <div className="auth-oauth auth-stagger">
                 <button type="button" className="auth-btn-oauth" onClick={() => setToast('Google sign-in is not available yet.')}>
-                  <span className="auth-google-icon">G</span>Continue with Google
+                  <GoogleMark />Continue with Google
                 </button>
                 <button type="button" className="auth-btn-oauth" onClick={() => setToast('Microsoft sign-in is not available yet.')}>
-                  <span className="auth-microsoft-icon" aria-hidden="true"><i /><i /><i /><i /></span>Continue with Microsoft
+                  <MicrosoftMark />Continue with Microsoft
                 </button>
               </div>
 
