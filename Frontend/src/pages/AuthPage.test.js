@@ -23,18 +23,16 @@ describe('AuthPage signup', () => {
     jest.clearAllMocks();
   });
 
-  test('shows an enabled password field and registers the supplied name', async () => {
+  test('shows the compact signup form and registers the email-derived name', async () => {
     authApi.register.mockResolvedValue({ id: 1, name: 'Taylor User', email: 'taylor@example.com' });
     render(<AuthPage />);
 
-    const nameInput = screen.getByLabelText(/full name/i);
     const emailInput = screen.getByLabelText(/email/i);
     const passwordInput = screen.getByLabelText('Password', { exact: true });
 
     expect(passwordInput).toBeVisible();
     expect(passwordInput).toBeEnabled();
 
-    fireEvent.change(nameInput, { target: { value: 'Taylor User' } });
     fireEvent.change(emailInput, { target: { value: 'taylor@example.com' } });
     fireEvent.change(passwordInput, { target: { value: 'secure-password' } });
     await act(async () => {
@@ -44,7 +42,7 @@ describe('AuthPage signup', () => {
 
     await waitFor(() => {
       expect(authApi.register).toHaveBeenCalledWith({
-        name: 'Taylor User',
+        name: 'taylor',
         email: 'taylor@example.com',
         password: 'secure-password',
         marketingOptIn: true,
