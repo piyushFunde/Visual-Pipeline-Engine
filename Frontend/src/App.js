@@ -380,36 +380,53 @@ function LandingPage() {
       </main>
 
       <footer className="site-footer" id="docs">
-        <h2>GET IN TOUCH</h2>
-        <div className="footer-columns">
-          <div className="footer-column">
-            <strong>Product</strong>
-            <Link to="/editor/new">Workflows</Link>
-            <Link to="/templates">Templates</Link>
-            <a href="#product">Flow Doctor</a>
-            <a href="#pricing">Pricing</a>
+        <div className="footer-inner">
+          <div className="footer-brand-col">
+            <a className="brand" href="#home" aria-label="Replayflow home">
+              <ReplayflowMark />
+              <span>Replayflow</span>
+            </a>
+            <p className="footer-tagline">
+              Visual DAG pipeline builder for AI workflows, Flow Doctor linting, and step-by-step execution replay.
+            </p>
+            <Link className="footer-studio-link" to="/editor/new">
+              Open Studio Canvas <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
           </div>
-          <div className="footer-column">
-            <strong>Solutions</strong>
-            <a href="#use-cases">Customer Support</a>
-            <a href="#use-cases">Sales Outreach</a>
-            <a href="#use-cases">Document Intelligence</a>
-            <a href="#use-cases">Financial Analysis</a>
+          <div className="footer-columns">
+            <div className="footer-column">
+              <strong>Product</strong>
+              <Link to="/editor/new">Workflow Studio</Link>
+              <Link to="/templates">Templates</Link>
+              <a href="#product">Flow Doctor</a>
+              <a href="#pricing">Pricing</a>
+            </div>
+            <div className="footer-column">
+              <strong>Solutions</strong>
+              <a href="#use-cases">Customer Support</a>
+              <a href="#use-cases">Sales Outreach</a>
+              <a href="#templates">Document QA</a>
+              <a href="#product">RAG Pipelines</a>
+            </div>
+            <div className="footer-column">
+              <strong>Platform</strong>
+              <a href="#product">Run Replay</a>
+              <a href="#product">Deploy as Chatbot</a>
+              <a href="#product">REST API</a>
+              <Link to="/dashboard">Dashboard</Link>
+            </div>
+            <div className="footer-column">
+              <strong>Account</strong>
+              <Link to="/login">Sign In</Link>
+              <Link to="/signup">Create Account</Link>
+              <a href="#pricing">Starter Plan</a>
+              <a href="#home">Back to top</a>
+            </div>
           </div>
-          <div className="footer-column">
-            <strong>Resources</strong>
-            <a href="#docs">Quickstart</a>
-            <a href="#docs">API Reference</a>
-            <a href="#docs">Changelog</a>
-            <a href="#docs">Status</a>
-          </div>
-          <div className="footer-column footer-contact">
-            <strong>Company</strong>
-            <a href="#home">About</a>
-            <a href="#home">Blog</a>
-            <a href="#home">Careers</a>
-            <a href="#home">Legal</a>
-          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Replayflow. All rights reserved.</span>
+          <span>Visual AI Pipeline Studio</span>
         </div>
       </footer>
     </div>
