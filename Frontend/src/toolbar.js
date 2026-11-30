@@ -14,7 +14,7 @@ export const PipelineToolbar = () => {
             const formData = new FormData();
             formData.append('pipeline', JSON.stringify({ nodes, edges }));
 
-            const response = await fetch('http://localhost:8080/pipelines/save', {
+            const response = await fetch('http://localhost:8081/pipelines/save', {
                 method: 'POST',
                 body: formData,
             });
@@ -34,7 +34,7 @@ export const PipelineToolbar = () => {
     const handleLoad = async () => {
         try {
             // For simplicity, load the first pipeline (ID 1)
-            const response = await fetch('http://localhost:8080/pipelines/1');
+            const response = await fetch('http://localhost:8081/pipelines/1');
 
             if (!response.ok) {
                 throw new Error('Network response was not ok');
@@ -61,7 +61,7 @@ export const PipelineToolbar = () => {
             const formData = new FormData();
             formData.append('pipeline', JSON.stringify({ nodes, edges }));
 
-            const response = await fetch('http://localhost:8080/pipelines/execute', {
+            const response = await fetch('http://localhost:8081/pipelines/execute', {
                 method: 'POST',
                 body: formData,
             });

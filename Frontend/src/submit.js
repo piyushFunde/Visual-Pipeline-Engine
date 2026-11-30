@@ -59,7 +59,7 @@ export const SubmitButton = () => {
             const formData = new FormData();
             formData.append('pipeline', JSON.stringify({ nodes, edges }));
 
-            const response = await fetch('http://localhost:8080/pipelines/parse', {
+            const response = await fetch('http://localhost:8081/pipelines/parse', {
                 method: 'POST',
                 body: formData,
             });

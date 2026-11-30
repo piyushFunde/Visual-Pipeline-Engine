@@ -1,5 +1,5 @@
 // services/authApi.js
-const BASE = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const BASE = process.env.REACT_APP_API_URL || 'http://localhost:8081';
 
 async function request(path, body) {
   const res = await fetch(`${BASE}${path}`, {

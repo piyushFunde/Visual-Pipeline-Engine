@@ -188,7 +188,7 @@ public class AuthController {
     }
 
     private static ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of("message", message));
+        return ResponseEntity.status(status.value()).body(Map.of("message", message));
     }
 
     public record Credentials(String name, String email, String password) {}
