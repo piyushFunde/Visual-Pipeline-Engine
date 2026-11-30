@@ -169,7 +169,7 @@ Open `http://localhost:3000` in your browser.
 cd Backend-Java
 .\mvnw.cmd spring-boot:run
 ```
-The server listens on `http://localhost:8080`.
+The server listens on `http://localhost:8081`.
 
 ## Testing
 ### Backend
