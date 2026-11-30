@@ -1,0 +1,908 @@
+/* ══════════════════════════════════════════════════════════════════
+   VECTORSHIFT-INSPIRED LIGHT THEME  — Pipeline Editor
+   Overrides all dark-mode defaults for a clean, airy white canvas
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── Root token reset for the pipeline editor ── */
+:root {
+  /* Page shells */
+  --page:      #f5f5f7;
+  --shell:     #ffffff;
+  --panel:     #ffffff;
+  --surface:   #f8f9fb;
+  --surface-2: #eef0f5;
+
+  /* Borders */
+  --border:    #e2e5ec;
+  --border-2:  #d0d4de;
+
+  /* Text */
+  --text:      #0f172a;
+  --muted:     #64748b;
+
+  /* Accent — indigo/violet like VectorShift */
+  --accent:         #6366f1;
+  --accent-text:    #ffffff;
+
+  /* Status */
+  --done:    #16a34a;
+  --warn:    #d97706;
+  --error:   #dc2626;
+  --skipped: #94a3b8;
+
+  /* Node CSS vars (light defaults) */
+  --bg-node:           #ffffff;
+  --bg-header:         #f4f6fb;
+  --border-header:     #e2e5ec;
+  --text-title:        #0f172a;
+  --text-desc:         #64748b;
+  --bg-input:          #f1f3f8;
+  --text-input:        #334155;
+  --bg-suggestion:     #eef2ff;
+  --border-suggestion: #c7d2fe;
+  --text-suggestion:   #4338ca;
+  --bg-badge:          #eef2ff;
+  --text-badge:        #4f46e5;
+  --bg-select:         #ffffff;
+  --border-select:     #cbd5e1;
+  --icon-muted:        #64748b;
+  --icon-hover:        #0f172a;
+  --icon-hover-bg:     #e2e8f0;
+}
+
+/* ── App body background ── */
+body {
+  background: #f5f5f7 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   OUTER SHELL & TOP-BAR
+   ══════════════════════════════════════════════════════════════════ */
+
+.editor-page {
+  background: #f5f5f7 !important;
+  color: #0f172a !important;
+}
+
+.pipeline-shell {
+  background: #ffffff !important;
+  border: 1px solid #e2e5ec !important;
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.07) !important;
+  color-scheme: light !important;
+  color: #0f172a !important;
+  border-radius: 14px !important;
+}
+
+.pipeline-shell,
+.pipeline-shell * {
+  color-scheme: light;
+}
+
+.pipeline-topbar {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e8eaef !important;
+}
+
+.pipeline-brand {
+  color: #6366f1 !important;
+}
+
+.pipeline-brand__titles > span {
+  color: #94a3b8 !important;
+}
+
+.pipeline-brand__titles strong {
+  color: #0f172a !important;
+}
+
+.pipeline-back {
+  border-color: #e2e5ec !important;
+  color: #64748b !important;
+}
+.pipeline-back:hover {
+  background: #f1f3f8 !important;
+  color: #0f172a !important;
+}
+
+/* Top-bar action buttons */
+.pipeline-topbar__actions > button {
+  border-color: #e2e5ec !important;
+  color: #64748b !important;
+}
+.pipeline-topbar__actions > button:hover {
+  background: #f1f3f8 !important;
+  color: #0f172a !important;
+}
+
+.flow-health {
+  background: #f4f6fb !important;
+  color: #374151 !important;
+}
+.flow-health:hover {
+  background: #eef0f5 !important;
+}
+
+.draft-state {
+  color: #64748b !important;
+}
+
+/* Primary run button */
+.pipeline-button--accent {
+  border: 1px solid #6366f1 !important;
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.25) !important;
+}
+.pipeline-button--accent:hover:not(:disabled) {
+  filter: brightness(1.06) !important;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* Outline buttons */
+.pipeline-button--outline {
+  border-color: #d0d4de !important;
+  background: #ffffff !important;
+  color: #374151 !important;
+}
+.pipeline-button--outline:hover:not(:disabled) {
+  background: #f4f6fb !important;
+  border-color: #c0c6d4 !important;
+}
+
+.pipeline-logout {
+  color: #94a3b8 !important;
+}
+.pipeline-logout:hover {
+  color: #374151 !important;
+}
+
+/* Title edit */
+.pipeline-title-btn {
+  color: #0f172a !important;
+}
+.pipeline-title-btn:hover { color: #6366f1 !important; }
+.pipeline-title-input {
+  border: 1px solid rgba(99, 102, 241, 0.6) !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CANVAS AREA
+   ══════════════════════════════════════════════════════════════════ */
+
+.pipeline-canvas {
+  background: #f7f8fc !important;
+}
+
+/* ReactFlow background dot-grid — lighter dots */
+.react-flow__background {
+  background-color: #f7f8fc !important;
+}
+.react-flow__background pattern circle,
+.react-flow__background pattern rect {
+  fill: #d0d4de !important;
+}
+
+/* Edges */
+.react-flow__edge-path {
+  stroke: #a5b4fc !important;
+  stroke-width: 1.8 !important;
+}
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: #6366f1 !important;
+  stroke-width: 2.2 !important;
+}
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #4f46e5 !important;
+  stroke-width: 2.5 !important;
+}
+
+/* Handles */
+.react-flow__handle {
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: 2px solid #a5b4fc !important;
+}
+.react-flow__handle:hover,
+.react-flow__handle-connecting {
+  border-color: #6366f1 !important;
+  background: rgba(99, 102, 241, 0.15) !important;
+}
+
+/* Controls & minimap */
+.vs-controls,
+.react-flow__controls {
+  border: 1px solid #e2e5ec !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+}
+.vs-controls .react-flow__controls-button,
+.react-flow__controls-button {
+  background: #ffffff !important;
+  border-bottom: 1px solid #eef0f5 !important;
+  color: #64748b !important;
+  fill: #64748b !important;
+}
+.vs-controls .react-flow__controls-button:hover,
+.react-flow__controls-button:hover {
+  background: #f4f6fb !important;
+  color: #0f172a !important;
+  fill: #0f172a !important;
+}
+
+.vs-minimap,
+.react-flow__minimap {
+  border: 1px solid #e2e5ec !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+}
+
+/* ── Canvas Floating Toolbar ── */
+.canvas-toolbar {
+  border: 1px solid #e2e5ec !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08) !important;
+}
+.canvas-toolbar__btn {
+  color: #374151 !important;
+}
+.canvas-toolbar__btn:hover:not(:disabled) {
+  background: #f1f3f8 !important;
+  color: #0f172a !important;
+}
+.canvas-toolbar__btn--danger:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.08) !important;
+  color: #dc2626 !important;
+}
+.canvas-toolbar__btn--danger.is-confirming {
+  background: rgba(220, 38, 38, 0.12) !important;
+  color: #b91c1c !important;
+}
+.canvas-toolbar__sep {
+  background: #e2e5ec !important;
+}
+.canvas-toolbar__stat {
+  color: #94a3b8 !important;
+}
+
+/* ── Canvas legend ── */
+.canvas-legend {
+  border: 1px solid #e2e5ec !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(8px) !important;
+  color: #64748b !important;
+}
+
+/* ── Empty state ── */
+.pipeline-empty > span {
+  border-color: rgba(99, 102, 241, 0.3) !important;
+  background: rgba(99, 102, 241, 0.07) !important;
+  color: #6366f1 !important;
+}
+.pipeline-empty strong { color: #0f172a !important; }
+.pipeline-empty small { color: #64748b !important; }
+.pipeline-empty__cta {
+  border-color: rgba(99, 102, 241, 0.4) !important;
+  background: rgba(99, 102, 241, 0.08) !important;
+  color: #4338ca !important;
+}
+.pipeline-empty__cta:hover {
+  background: rgba(99, 102, 241, 0.16) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   NODE LIBRARY SIDEBAR
+   ══════════════════════════════════════════════════════════════════ */
+
+.node-library {
+  background: #ffffff !important;
+  border-right: 1px solid #e8eaef !important;
+}
+
+.node-library__title {
+  color: #94a3b8 !important;
+}
+
+.node-library__toggle {
+  color: #94a3b8 !important;
+}
+.node-library__toggle:hover {
+  color: #374151 !important;
+  background: #f1f3f8 !important;
+}
+
+.node-library__search {
+  background: #f4f6fb !important;
+  border: 1px solid #e2e5ec !important;
+  color: #0f172a !important;
+}
+.node-library__search:focus {
+  border-color: rgba(99, 102, 241, 0.5) !important;
+  background: #f8f9fb !important;
+}
+.node-library__search::placeholder { color: #94a3b8 !important; }
+.node-library__search-icon { color: #94a3b8 !important; }
+
+.node-library__body {
+  scrollbar-color: #e2e5ec transparent !important;
+}
+
+.node-library__group-header {
+  color: #94a3b8 !important;
+}
+.node-library__group-header:hover {
+  color: #374151 !important;
+  background: #f4f6fb !important;
+}
+
+.node-library__item {
+  border-color: transparent !important;
+}
+.node-library__item:hover {
+  background: #f4f6fb !important;
+  border-color: #e2e5ec !important;
+}
+
+.node-library__item-icon {
+  background: #f1f3f8 !important;
+  border: 1px solid #e2e5ec !important;
+}
+
+.node-library__item-info strong {
+  color: #1e293b !important;
+}
+.node-library__item-info span {
+  color: #94a3b8 !important;
+}
+
+.node-library__empty {
+  color: #94a3b8 !important;
+}
+
+.node-library__slim-btn {
+  color: #94a3b8 !important;
+}
+.node-library__slim-btn:hover {
+  background: #f1f3f8 !important;
+  border-color: #e2e5ec !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   VS-NODE CARDS (the new BaseNode system)
+   ══════════════════════════════════════════════════════════════════ */
+
+.vs-node {
+  background: #ffffff !important;
+  border: 1px solid #e2e5ec !important;
+  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+}
+.vs-node:hover {
+  border-color: #c7d2fe !important;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.1), 0 6px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Category header strips — light pastel versions */
+.vs-node-header {
+  border-bottom: 1px solid #e8eaef !important;
+}
+.vs-node-header--input    { background: linear-gradient(90deg, rgba(16,185,129,0.10) 0%, rgba(16,185,129,0.02) 100%) !important; border-bottom-color: rgba(16,185,129,0.15) !important; }
+.vs-node-header--llm      { background: linear-gradient(90deg, rgba(99,102,241,0.10) 0%, rgba(99,102,241,0.02) 100%) !important; border-bottom-color: rgba(99,102,241,0.15) !important; }
+.vs-node-header--condition { background: linear-gradient(90deg, rgba(245,158,11,0.10) 0%, rgba(245,158,11,0.02) 100%) !important; border-bottom-color: rgba(245,158,11,0.15) !important; }
+.vs-node-header--text     { background: linear-gradient(90deg, rgba(14,165,233,0.10) 0%, rgba(14,165,233,0.02) 100%) !important; border-bottom-color: rgba(14,165,233,0.15) !important; }
+.vs-node-header--api      { background: linear-gradient(90deg, rgba(59,130,246,0.10) 0%, rgba(59,130,246,0.02) 100%) !important; border-bottom-color: rgba(59,130,246,0.15) !important; }
+.vs-node-header--database { background: linear-gradient(90deg, rgba(20,184,166,0.10) 0%, rgba(20,184,166,0.02) 100%) !important; border-bottom-color: rgba(20,184,166,0.15) !important; }
+.vs-node-header--output   { background: linear-gradient(90deg, rgba(244,63,94,0.10) 0%, rgba(244,63,94,0.02) 100%) !important; border-bottom-color: rgba(244,63,94,0.15) !important; }
+.vs-node-header--timer    { background: linear-gradient(90deg, rgba(245,158,11,0.10) 0%, rgba(245,158,11,0.02) 100%) !important; border-bottom-color: rgba(245,158,11,0.15) !important; }
+.vs-node-header--webhook  { background: linear-gradient(90deg, rgba(16,185,129,0.10) 0%, rgba(16,185,129,0.02) 100%) !important; border-bottom-color: rgba(16,185,129,0.15) !important; }
+
+.vs-node-icon {
+  background: #f1f3f8 !important;
+  color: #64748b !important;
+}
+.vs-node--input    .vs-node-icon { background: rgba(16,185,129,0.10) !important; }
+.vs-node--llm      .vs-node-icon { background: rgba(99,102,241,0.10) !important; }
+.vs-node--condition .vs-node-icon { background: rgba(245,158,11,0.10) !important; }
+.vs-node--text     .vs-node-icon { background: rgba(14,165,233,0.10) !important; }
+.vs-node--api      .vs-node-icon { background: rgba(59,130,246,0.10) !important; }
+.vs-node--database .vs-node-icon { background: rgba(20,184,166,0.10) !important; }
+.vs-node--output   .vs-node-icon { background: rgba(244,63,94,0.10) !important; }
+.vs-node--timer    .vs-node-icon { background: rgba(245,158,11,0.10) !important; }
+.vs-node--webhook  .vs-node-icon { background: rgba(16,185,129,0.10) !important; }
+
+.vs-node-title {
+  color: #1e293b !important;
+}
+
+.vs-node-id-chip {
+  color: #94a3b8 !important;
+  background: #f4f6fb !important;
+  border-color: #e2e5ec !important;
+}
+
+.vs-node-action {
+  color: #94a3b8 !important;
+}
+.vs-node-action:hover { color: #374151 !important; background: #f1f3f8 !important; }
+.vs-node-action--delete:hover { color: #dc2626 !important; background: rgba(220, 38, 38, 0.07) !important; }
+
+.vs-node-desc {
+  color: #64748b !important;
+  border-bottom: 1px solid #f1f3f8 !important;
+}
+
+/* Node fields */
+.vs-label {
+  color: #64748b !important;
+}
+.vs-input,
+.vs-textarea,
+.vs-select {
+  background: #f8f9fb !important;
+  border: 1px solid #e2e5ec !important;
+  color: #0f172a !important;
+}
+.vs-input:focus,
+.vs-textarea:focus,
+.vs-select:focus {
+  border-color: rgba(99, 102, 241, 0.5) !important;
+  background: #ffffff !important;
+}
+.vs-input::placeholder,
+.vs-textarea::placeholder { color: #c0c6d4 !important; }
+
+.vs-select { color-scheme: light !important; }
+.vs-select option { background-color: #ffffff !important; color: #0f172a !important; }
+.vs-select option:checked { background-color: #6366f1 !important; color: #ffffff !important; }
+.vs-select-wrap::after { color: #94a3b8 !important; }
+
+.vs-name-pill {
+  color: #374151 !important;
+  background: #f1f3f8 !important;
+  border: 1px solid #e2e5ec !important;
+}
+
+.vs-suggestion {
+  background: #eef2ff !important;
+  border: 1px solid #c7d2fe !important;
+  color: #4338ca !important;
+}
+.vs-suggestion strong { color: #3730a3 !important; }
+
+/* Badges */
+.vs-badge {
+  background: #f4f6fb !important;
+  color: #64748b !important;
+  border-color: #e2e5ec !important;
+}
+.vs-badge--accent {
+  background: rgba(99, 102, 241, 0.10) !important;
+  color: #4f46e5 !important;
+  border-color: rgba(99, 102, 241, 0.2) !important;
+}
+
+/* Handle dots */
+.vs-handle {
+  background: #ffffff !important;
+  border: 2px solid #a5b4fc !important;
+}
+.vs-handle:hover {
+  border-color: #6366f1 !important;
+  background: rgba(99, 102, 241, 0.12) !important;
+}
+.vs-handle--true  { border-color: rgba(22, 163, 74, 0.6) !important; }
+.vs-handle--false { border-color: rgba(220, 38, 38, 0.5) !important; }
+
+.vs-handle-label {
+  color: #374151 !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 1px solid #e2e5ec !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
+}
+.vs-handle-label--true  { color: #15803d !important; border-color: rgba(22, 163, 74, 0.25) !important; }
+.vs-handle-label--false { color: #b91c1c !important; border-color: rgba(220, 38, 38, 0.25) !important; }
+
+/* Toggle switch (light) */
+.vs-toggle-track {
+  background: #e2e5ec !important;
+  border-color: #d0d4de !important;
+}
+.vs-toggle input:checked ~ .vs-toggle-track {
+  background: rgba(99, 102, 241, 0.6) !important;
+  border-color: rgba(99, 102, 241, 0.6) !important;
+}
+
+/* Operator chips */
+.vs-op-chip {
+  background: rgba(245, 158, 11, 0.07) !important;
+  border-color: rgba(245, 158, 11, 0.18) !important;
+  color: #b45309 !important;
+}
+.vs-op-chip:hover { background: rgba(245, 158, 11, 0.14) !important; }
+
+/* Branch labels */
+.vs-branch-label--true  { background: rgba(22,163,74,0.08) !important; color: #15803d !important; border-color: rgba(22,163,74,0.18) !important; }
+.vs-branch-label--false { background: rgba(220,38,38,0.08) !important; color: #b91c1c !important; border-color: rgba(220,38,38,0.18) !important; }
+
+/* Var chips */
+.vs-var-chip {
+  background: rgba(14, 165, 233, 0.07) !important;
+  border-color: rgba(14, 165, 233, 0.18) !important;
+  color: #0369a1 !important;
+}
+
+/* Node selection */
+.react-flow__node.selected .vs-node,
+.doctor-focus .vs-node {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3), 0 4px 20px rgba(99, 102, 241, 0.12) !important;
+}
+
+/* Run status node borders */
+.vs-node--done    { border-color: #16a34a !important; box-shadow: 0 0 0 1px #16a34a, 0 4px 16px rgba(22, 163, 74, 0.15) !important; }
+.vs-node--error   { border-color: #dc2626 !important; box-shadow: 0 0 0 1px #dc2626, 0 4px 16px rgba(220, 38, 38, 0.15) !important; }
+.vs-node--skipped { border-color: #94a3b8 !important; opacity: 0.6 !important; }
+.vs-node--active  { border-color: #6366f1 !important; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3), 0 4px 20px rgba(99, 102, 241, 0.2) !important; }
+
+.vs-runtime-chip {
+  color: #15803d !important;
+  background: rgba(22, 163, 74, 0.08) !important;
+  border-color: rgba(22, 163, 74, 0.2) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   STUDIO DRAWER (bottom panel)
+   ══════════════════════════════════════════════════════════════════ */
+
+.studio-drawer {
+  background: #ffffff !important;
+  border-top: 1px solid #e8eaef !important;
+}
+.studio-drawer__bar {
+  background: #f8f9fb !important;
+  border-bottom: 1px solid #eef0f5 !important;
+}
+.studio-drawer__tab {
+  color: #64748b !important;
+}
+.studio-drawer__tab:hover {
+  color: #374151 !important;
+  background: #f1f3f8 !important;
+}
+.studio-drawer__tab.is-active {
+  color: #0f172a !important;
+  background: rgba(99, 102, 241, 0.09) !important;
+  border-color: rgba(99, 102, 241, 0.3) !important;
+}
+.studio-drawer__badge {
+  background: #eef0f5 !important;
+  color: #374151 !important;
+}
+.studio-drawer__hint {
+  color: #94a3b8 !important;
+}
+.studio-drawer__toggle {
+  border-color: #e2e5ec !important;
+  background: #f4f6fb !important;
+  color: #64748b !important;
+}
+.studio-drawer__toggle:hover {
+  background: #eef0f5 !important;
+  color: #0f172a !important;
+}
+.studio-drawer__content {
+  scrollbar-color: #e2e5ec transparent !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   INSPECTOR / DOCTOR / TESTS / ESTIMATES
+   ══════════════════════════════════════════════════════════════════ */
+
+.pipeline-inspector {
+  background: #ffffff !important;
+  scrollbar-color: #e2e5ec transparent !important;
+}
+
+.pipeline-tabs {
+  border: 1px solid #e2e5ec !important;
+  background: #f4f6fb !important;
+}
+.pipeline-tabs button { color: #64748b !important; }
+.pipeline-tabs button[aria-selected="true"] {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Doctor */
+.doctor-summary {
+  background: #f8f9fb !important;
+  border-color: #e2e5ec !important;
+}
+.score-ring::before { background: #f8f9fb !important; }
+.doctor-summary h2, .panel-heading h2 { color: #0f172a !important; }
+.doctor-summary p, .panel-heading p { color: #64748b !important; }
+
+.doctor-issue {
+  background: #f8f9fb !important;
+  border-color: #e2e5ec !important;
+}
+.doctor-issue:hover { border-color: #c7d2fe !important; }
+.doctor-issue__select > span:last-child { color: #64748b !important; }
+.doctor-issue__select strong { color: #1e293b !important; }
+.issue-kicker { color: #d97706 !important; }
+.doctor-issue--error .issue-kicker { color: #dc2626 !important; }
+.doctor-issue--info .issue-kicker { color: #0ea5e9 !important; }
+
+.doctor-fix {
+  border-color: rgba(99, 102, 241, 0.3) !important;
+  background: rgba(99, 102, 241, 0.07) !important;
+  color: #3730a3 !important;
+}
+.doctor-fix:hover { background: rgba(99, 102, 241, 0.14) !important; }
+
+.doctor-empty, .doctor-fixed, .pipeline-error {
+  background: #f8f9fb !important;
+  border-color: #e2e5ec !important;
+  color: #64748b !important;
+}
+.doctor-fixed { color: #15803d !important; }
+.pipeline-error { border-color: rgba(220, 38, 38, 0.3) !important; background: rgba(220, 38, 38, 0.04) !important; color: #b91c1c !important; }
+
+/* Tests */
+.test-summary { color: #64748b !important; }
+.test-case { background: #f8f9fb !important; border-color: #e2e5ec !important; }
+.test-case__head strong { color: #1e293b !important; }
+.test-status { color: #94a3b8 !important; }
+.test-status.passed { color: #15803d !important; }
+.test-status.failed { color: #dc2626 !important; }
+.test-failures { color: #b91c1c !important; }
+.test-failures pre { background: #f1f3f8 !important; color: #0f172a !important; }
+
+/* Estimates */
+.estimate-badge { background: rgba(217, 119, 6, 0.08) !important; color: #b45309 !important; }
+.estimate-row { background: #f8f9fb !important; border-color: #e2e5ec !important; }
+.estimate-row strong { color: #1e293b !important; }
+.estimate-row span { color: #64748b !important; }
+.estimate-total { background: #f8f9fb !important; border-color: #e2e5ec !important; }
+.estimate-total strong { color: #0f172a !important; }
+.estimate-total span, .estimate-total small { color: #64748b !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   REPLAY PANEL
+   ══════════════════════════════════════════════════════════════════ */
+
+.replay-panel {
+  background: #f8f9fb !important;
+  border-top: 1px solid #e8eaef !important;
+}
+.replay-title h2 { color: #0f172a !important; }
+.replay-title small { color: #64748b !important; }
+.simulated-chip {
+  border-color: #e2e5ec !important;
+  color: #64748b !important;
+}
+
+.replay-controls > button {
+  border-color: #e2e5ec !important;
+  color: #374151 !important;
+}
+.replay-controls > .replay-play {
+  background: #6366f1 !important;
+  border-color: #6366f1 !important;
+  color: #ffffff !important;
+}
+.replay-controls > .save-run-test {
+  border-color: rgba(99, 102, 241, 0.35) !important;
+  color: #4338ca !important;
+}
+
+.timeline-step {
+  background: #f8f9fb !important;
+  border-color: #e2e5ec !important;
+  color: #0f172a !important;
+}
+.timeline-step span { color: #64748b !important; }
+.timeline-step.is-done { background: rgba(22, 163, 74, 0.07) !important; border-color: rgba(22, 163, 74, 0.25) !important; }
+.timeline-step.is-active { background: #6366f1 !important; border-color: #6366f1 !important; color: #ffffff !important; }
+.timeline-step.is-active span { color: rgba(255,255,255,0.9) !important; }
+
+.replay-data, .replay-meta {
+  background: #f8f9fb !important;
+  border-color: #e2e5ec !important;
+}
+.replay-data > strong { color: #94a3b8 !important; }
+.replay-data pre { color: #0f172a !important; }
+.replay-meta { color: #64748b !important; }
+.replay-meta strong { color: #0f172a !important; }
+.replay-empty {
+  border-color: #e2e5ec !important;
+  color: #94a3b8 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MODALS & TOAST
+   ══════════════════════════════════════════════════════════════════ */
+
+.pipeline-modal-backdrop {
+  background: rgba(15, 23, 42, 0.35) !important;
+}
+.pipeline-modal {
+  background: #ffffff !important;
+  border: 1px solid #e2e5ec !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+}
+.pipeline-modal-header {
+  border-bottom: 1px solid #eef0f5 !important;
+}
+.pipeline-modal-header h3 { color: #0f172a !important; }
+.pipeline-modal-close { color: #64748b !important; }
+.pipeline-modal-close:hover { color: #0f172a !important; }
+.pipeline-modal-empty { color: #64748b !important; }
+
+.pipeline-modal-item {
+  background: #f8f9fb !important;
+  border-color: #eef0f5 !important;
+}
+.pipeline-modal-item:hover {
+  background: #f1f3f8 !important;
+  border-color: #e2e5ec !important;
+}
+.pipeline-modal-item strong { color: #0f172a !important; }
+.pipeline-modal-item small { color: #64748b !important; }
+
+.pipeline-toast {
+  border-color: rgba(99, 102, 241, 0.3) !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Deploy modal */
+.deploy-modal {
+  background: #ffffff !important;
+  border-color: #e2e5ec !important;
+}
+.deploy-tabs {
+  border-bottom-color: #eef0f5 !important;
+}
+.deploy-tabs button { color: #64748b !important; }
+.deploy-tabs button.active {
+  border-bottom-color: #6366f1 !important;
+  color: #0f172a !important;
+}
+.deploy-desc { color: #64748b !important; }
+.deploy-label { color: #94a3b8 !important; }
+.deploy-code-wrap {
+  background: #f4f6fb !important;
+  border-color: #e2e5ec !important;
+}
+.deploy-code-wrap code { color: #4338ca !important; }
+.deploy-code-wrap button {
+  background: #ffffff !important;
+  border-color: #e2e5ec !important;
+  color: #374151 !important;
+}
+.deploy-code-wrap button:hover { background: #f4f6fb !important; }
+
+/* Deploy dropdown */
+.pipeline-button--deploy {
+  border-color: rgba(99, 102, 241, 0.3) !important;
+  background: rgba(99, 102, 241, 0.06) !important;
+  color: #3730a3 !important;
+}
+.pipeline-button--deploy:hover { background: rgba(99, 102, 241, 0.12) !important; }
+.deploy-dropdown {
+  background: #ffffff !important;
+  border-color: #e2e5ec !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12) !important;
+}
+.deploy-dropdown button { color: #374151 !important; }
+.deploy-dropdown button:hover { background: #f4f6fb !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   LEGACY / OLD NODE CLASSES (cn-*, custom-node)
+   ══════════════════════════════════════════════════════════════════ */
+
+.custom-node {
+  background: #ffffff !important;
+  border: 1.5px solid #c7d2fe !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07) !important;
+}
+.cn-header {
+  background: #f4f6fb !important;
+  border-bottom: 1px solid #e8eaef !important;
+}
+.cn-title { color: #0f172a !important; }
+.cn-icon { color: #64748b !important; }
+.cn-icon:hover { color: #0f172a !important; background: #eef0f5 !important; }
+.cn-desc { color: #64748b !important; }
+.cn-name-wrapper { background: #f1f3f8 !important; }
+.cn-name-input { color: #374151 !important; }
+.cn-name-input:focus { background: #ffffff !important; box-shadow: 0 0 0 2px #c7d2fe !important; }
+.cn-suggestion {
+  background: #eef2ff !important;
+  border-color: #c7d2fe !important;
+}
+.cn-suggestion-text { color: #4338ca !important; }
+.cn-suggestion-text strong { color: #3730a3 !important; }
+.cn-type-label { color: #0f172a !important; }
+.cn-type-info { border-color: #64748b !important; color: #64748b !important; }
+.cn-type-badge { background: #eef2ff !important; color: #4f46e5 !important; }
+.cn-type-select { background: #ffffff !important; border-color: #e2e5ec !important; color: #0f172a !important; }
+.cn-handle { border: 2px solid #a5b4fc !important; background: #ffffff !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   HEALTH INDICATOR DOTS
+   ══════════════════════════════════════════════════════════════════ */
+
+.flow-health--error > span   { background: #dc2626 !important; box-shadow: 0 0 6px rgba(220,38,38,0.4) !important; }
+.flow-health--warning > span { background: #d97706 !important; box-shadow: 0 0 6px rgba(217,119,6,0.4) !important; }
+.flow-health--good > span    { background: #16a34a !important; box-shadow: 0 0 6px rgba(22,163,74,0.35) !important; }
+
+.draft-state--saved > i { background: #16a34a !important; }
+.draft-state--dirty > i { background: #d97706 !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   SCROLLBAR POLISH  (light theme)
+   ══════════════════════════════════════════════════════════════════ */
+
+.node-library__body::-webkit-scrollbar,
+.studio-drawer__content::-webkit-scrollbar,
+.pipeline-inspector::-webkit-scrollbar {
+  width: 5px;
+}
+.node-library__body::-webkit-scrollbar-track,
+.studio-drawer__content::-webkit-scrollbar-track,
+.pipeline-inspector::-webkit-scrollbar-track {
+  background: transparent;
+}
+.node-library__body::-webkit-scrollbar-thumb,
+.studio-drawer__content::-webkit-scrollbar-thumb,
+.pipeline-inspector::-webkit-scrollbar-thumb {
+  background: #d0d4de;
+  border-radius: 10px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   REACT-FLOW SELECTION / MARQUEE
+   ══════════════════════════════════════════════════════════════════ */
+
+.react-flow__selection {
+  background: rgba(99, 102, 241, 0.06) !important;
+  border: 1px solid rgba(99, 102, 241, 0.4) !important;
+}
+.react-flow__nodesselection-rect {
+  background: rgba(99, 102, 241, 0.06) !important;
+  border: 1px solid rgba(99, 102, 241, 0.4) !important;
+}
+
+/* ReactFlow attribution hidden */
+.react-flow__attribution { display: none !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   FOCUS RING (accessibility, light theme)
+   ══════════════════════════════════════════════════════════════════ */
+
+.pipeline-shell button:focus-visible,
+.pipeline-node__editor input:focus-visible,
+.pipeline-node__editor select:focus-visible {
+  outline: 2px solid #6366f1 !important;
+  outline-offset: 2px !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MOBILE  —  keep node-library border on small screens
+   ══════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 800px) {
+  .node-library {
+    border-right: 0 !important;
+    border-bottom: 1px solid #e8eaef !important;
+  }
+}

@@ -1113,13 +1113,15 @@ a:focus-visible {
 }
 
 .hero-art-caption {
-  position: absolute;
-  right: 5%;
-  bottom: 4%;
+  align-self: flex-end;
+  margin: 2px 5% 0 0;
   display: flex;
+  align-items: baseline;
   gap: 12px;
   color: #a6a39d;
   font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .hero-art-caption span {
@@ -2111,8 +2113,7 @@ a:focus-visible {
   }
 
   .hero-art-caption {
-    right: 0;
-    bottom: 0;
+    margin-right: 0;
     font-size: 8px;
   }
 
