@@ -795,15 +795,15 @@ export const PipelineUI = ({ onBack, onLogout }) => {
                 variant={BackgroundVariant.Dots}
                 gap={20}
                 size={1.3}
-                color="rgba(255,255,255,0.12)"
+                color="#c7cfe0"
               />
               <Controls className="vs-controls" />
               <MiniMap
                 pannable
                 zoomable
                 className="vs-minimap"
-                nodeColor={(node) => node.className?.includes('skipped') ? '#4A4A50' : '#8b5cf6'}
-                maskColor="rgba(13,15,20,0.75)"
+                nodeColor={(node) => node.className?.includes('skipped') ? '#94a3b8' : '#6366f1'}
+                maskColor="rgba(240,242,248,0.75)"
               />
             </ReactFlow>
             <div className="canvas-legend" aria-label="Node status legend">
