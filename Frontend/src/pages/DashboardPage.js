@@ -13,9 +13,12 @@ import {
   ExternalLink,
   Download,
   Workflow,
+  FolderPlus,
+  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { deletePipeline, duplicatePipeline, getPipelines } from '../services/pipelineApi';
+import './DashboardPage.css';
 
 function ReplayflowMark() {
   return (
@@ -114,7 +117,7 @@ export default function DashboardPage() {
           <ReplayflowMark />
           <span>Replayflow</span>
         </div>
-        <div className="dash-workspace-badge">Personal workspace</div>
+        <div className="dash-workspace-badge">{user?.name || "Personal workspace"}<ChevronDown size={14}/></div>
         <nav className="dash-nav">
           {NAV_ITEMS.map(({ icon: Icon, label, path, active }) => (
             <Link key={label} to={path} className={`dash-nav-item${active ? ' dash-nav-item--active' : ''}`}>
@@ -140,15 +143,15 @@ export default function DashboardPage() {
       <main className="dash-main">
         <div className="dash-topbar">
           <div>
-            <h1>Workflows</h1>
+            <h1>Projects</h1>
             <p>Build, manage, and deploy your AI pipelines.</p>
           </div>
           <button type="button" className="dash-new-btn" onClick={() => navigate('/editor/new')}>
-            <Plus size={16} /> New Workflow
+            <Plus size={16} /> New Project
           </button>
         </div>
 
-        <div className="dash-toolbar">
+        <div className="project-folders"><div><strong>Folders</strong><span>· 0 Items</span></div><button><FolderPlus size={15}/> Add Folder</button></div><div className="project-section-title">Projects <small>· {filtered.length} Items</small></div><div className="dash-toolbar">
           <div className="dash-search">
             <Search size={14} />
             <input
@@ -179,63 +182,19 @@ export default function DashboardPage() {
             </p>
           </div>
         ) : (
-          <div className="dash-grid">
+          <div className="project-table">
+            <div className="project-table-head"><span></span><span>Name</span><span>Type</span><span>Interface</span><span>Owner</span><span>Last Modified</span><span></span></div>
             {filtered.map((pipe) => {
               const nodes = safeJson(pipe.nodesJson);
               const edges = safeJson(pipe.edgesJson);
               const name = pipe.name || `Pipeline #${pipe.id}`;
-              return (
-                <div key={pipe.id} className="dash-card">
-                  <div className="dash-card-header">
-                    <div className="dash-card-icon"><Workflow size={18} /></div>
-                    <div className="dash-card-menu-wrap">
-                      <button
-                        type="button"
-                        className="dash-card-menu-btn"
-                        onClick={() => {
-                          setConfirmDeleteId(null);
-                          setActionMenu(actionMenu === pipe.id ? null : pipe.id);
-                        }}
-                        aria-label="Actions"
-                      >
-                        ···
-                      </button>
-                      {actionMenu === pipe.id && (
-                        <div className="dash-action-menu">
-                          <button type="button" onClick={() => { navigate(`/editor/${pipe.id}`); setActionMenu(null); }}>
-                            <ExternalLink size={13} /> Open in Editor
-                          </button>
-                          <button type="button" onClick={() => handleDuplicate(pipe.id)}>
-                            <Copy size={13} /> Duplicate
-                          </button>
-                          <button type="button" onClick={() => handleExport(pipe)}>
-                            <Download size={13} /> Export JSON
-                          </button>
-                          <button type="button" className="danger" onClick={() => handleDelete(pipe.id)}>
-                            <Trash2 size={13} /> {confirmDeleteId === pipe.id ? 'Confirm delete?' : 'Delete'}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="dash-card-body">
-                    <strong>{name}</strong>
-                    <div className="dash-card-meta">
-                      <span>{Array.isArray(nodes) ? nodes.length : 0} nodes</span>
-                      <span>{Array.isArray(edges) ? edges.length : 0} connections</span>
-                    </div>
-                  </div>
-                  <div className="dash-card-footer">
-                    <button
-                      type="button"
-                      className="dash-open-btn"
-                      onClick={() => navigate(`/editor/${pipe.id}`)}
-                    >
-                      Open
-                    </button>
-                  </div>
-                </div>
-              );
+              return <div key={pipe.id} className="project-row">
+                <span><input type="checkbox" aria-label={`Select ${name}`} /></span>
+                <button className="project-name" onClick={() => navigate(`/editor/${pipe.id}`)}>{name}<small>{nodes.length} nodes · {edges.length} connections</small></button>
+                <span><b className="project-type">Workflow</b></span><span>—</span>
+                <span><i className="project-owner">{(user?.name || user?.email || 'U')[0].toUpperCase()}</i></span><span>Recently</span>
+                <span className="project-actions"><button title="Open" onClick={() => navigate(`/editor/${pipe.id}`)}>↗</button><button title="Duplicate" onClick={() => handleDuplicate(pipe.id)}>⧉</button><button title="Export" onClick={() => handleExport(pipe)}>⇩</button><button title={confirmDeleteId === pipe.id ? 'Confirm delete' : 'Delete'} onClick={() => handleDelete(pipe.id)}>{confirmDeleteId === pipe.id ? '✓' : '⋮'}</button></span>
+              </div>;
             })}
           </div>
         )}
@@ -247,3 +206,8 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+
+
+
+

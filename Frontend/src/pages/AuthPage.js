@@ -154,7 +154,7 @@ export default function AuthPage() {
         : await authApi.login({ email, password });
       ctxLogin(userData);
       setSuccess(true);
-      setTimeout(() => navigate('/editor'), 400);
+      setTimeout(() => navigate('/dashboard'), 400);
     } catch (error) {
       setErrors({ server: error.message });
     } finally {
@@ -282,3 +282,4 @@ export default function AuthPage() {
     </div>
   );
 }
+
