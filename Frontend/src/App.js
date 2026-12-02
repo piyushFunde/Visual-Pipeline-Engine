@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Routes, Route, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowUpRight,
-  Bot,
-  ChevronDown,
   Database,
   GitBranch,
   Globe,
@@ -113,46 +111,6 @@ function ReplayflowMark() {
   );
 }
 
-/* ─── Mega-menu dropdown ─── */
-function MegaMenu({ label, items }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="mega-menu-wrap" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button type="button" className="mega-menu-trigger">
-        {label} <ChevronDown size={13} />
-      </button>
-      {open && (
-        <div className="mega-menu-dropdown">
-          {items.map((item) => (
-            <a key={item.label} href={item.href || '#'} className="mega-menu-item">
-              <span className="mega-menu-item-icon">{item.icon}</span>
-              <div>
-                <strong>{item.label}</strong>
-                <small>{item.desc}</small>
-              </div>
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-const MEGA_MENUS = {
-  Products: [
-    { label: 'Workflows', desc: 'Visual DAG pipeline builder', icon: <Workflow size={16} />, href: '/editor/new' },
-    { label: 'Knowledge Bases', desc: 'RAG document retrieval', icon: <Database size={16} /> },
-    { label: 'Autonomous Agents', desc: 'Self-directed AI agents', icon: <Bot size={16} /> },
-    { label: 'Chatbot Interfaces', desc: 'Deploy embeddable chatbots', icon: <Sparkles size={16} /> },
-  ],
-  Solutions: [
-    { label: 'Customer Support', desc: 'Auto-triage and respond', icon: <Zap size={16} /> },
-    { label: 'Sales Outreach', desc: 'Personalized cold emails', icon: <ArrowUpRight size={16} /> },
-    { label: 'Document Intelligence', desc: 'QA and summarization', icon: <Type size={16} /> },
-    { label: 'Financial Analysis', desc: 'Data pipelines for finance', icon: <GitBranch size={16} /> },
-  ],
-};
-
 const TEMPLATES_SHOWCASE = [
   { title: 'Support Ticket Classifier & Auto-Responder', desc: 'Classify tickets and route urgent ones to Slack automatically.', tags: ['support', 'llm'] },
   { title: 'Customer Feedback Sentiment Triage', desc: 'Analyze sentiment and escalate negative feedback.', tags: ['sentiment', 'condition'] },
@@ -203,11 +161,9 @@ function LandingPage() {
           <span>Replayflow</span>
         </a>
         <nav className="site-nav site-nav--vs" aria-label="Main navigation">
-          <MegaMenu label="Products" items={MEGA_MENUS.Products} />
-          <MegaMenu label="Solutions" items={MEGA_MENUS.Solutions} />
-          <Link to="/templates" className="site-nav-link">Templates</Link>
-          <a href="#pricing" className="site-nav-link">Pricing</a>
-          <a href="#docs" className="site-nav-link">Docs</a>
+          <a href="#home" className="site-nav-link">Home</a>
+          <a href="#product" className="site-nav-link">Core Capabilities</a>
+          <a href="#use-cases" className="site-nav-link">How It Works</a>
         </nav>
         <div className="header-actions">
           <Link className="header-contact" to="/login">Sign In</Link>
