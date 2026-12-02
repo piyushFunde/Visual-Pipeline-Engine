@@ -199,8 +199,9 @@ export const PipelineUI = ({ onBack, onLogout }) => {
   const flowInstanceRef = useRef(null);
   const suppressUnsavedRef = useRef(false);
   const deployWrapRef = useRef(null);
-  const [activeTab, setActiveTab] = useState('doctor');
-  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [activeTab, setActiveTab] = useState('run');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [runInputs, setRunInputs] = useState({});
   const [pipelineId, setPipelineId] = useState(routeId && routeId !== 'new' ? Number(routeId) : null);
   const [workflowTitle, setWorkflowTitle] = useState('Untitled Workflow');
   const [editingTitle, setEditingTitle] = useState(false);
@@ -457,13 +458,15 @@ export const PipelineUI = ({ onBack, onLogout }) => {
     setBusy('run');
     setError('');
     try {
-      const result = await executePipeline(graph, pipelineId);
+      const runGraph = { ...graph, nodes: nodes.map((node) => node.type === 'customInput'
+        ? { ...node, data: { ...node.data, value: runInputs[node.id] ?? node.data?.value ?? '' } } : node) };
+      const result = await executePipeline(runGraph, pipelineId);
       if (result.status !== 'success') throw new Error(result.message || 'Pipeline execution failed.');
       const runRecord = await getRun(result.runId);
       setCurrentRun(runRecord);
-      setReplayIndex(runRecord.steps.length ? 0 : runRecord.steps.length);
-      setPlaying(runRecord.steps.length > 0);
-      setActiveTab('replay');
+      setReplayIndex(runRecord.steps.length);
+      setPlaying(false);
+      setActiveTab('run');
       setDrawerOpen(true);
       setToast('Run recorded');
     } catch (requestError) {
@@ -635,7 +638,7 @@ export const PipelineUI = ({ onBack, onLogout }) => {
         if (busy === '') save();
       } else if (event.key === 'Enter' && !isEditing) {
         event.preventDefault();
-        if (busy === '') run();
+        if (busy === '') { setActiveTab('run'); setDrawerOpen(true); }
       } else if (event.key.toLowerCase() === 'z' && !event.shiftKey && !isEditing) {
         if (history.length > 0) {
           event.preventDefault();
@@ -649,7 +652,7 @@ export const PipelineUI = ({ onBack, onLogout }) => {
   });
 
   return (
-    <main className="pipeline-shell">
+    <main className={`pipeline-shell pipeline-shell--simple ${drawerOpen ? 'has-panel' : ''}`}>
       <header className="pipeline-topbar">
         <div className="pipeline-brand">
           <button type="button" className="pipeline-back" aria-label="Back to dashboard" onClick={onBack}>
@@ -692,7 +695,7 @@ export const PipelineUI = ({ onBack, onLogout }) => {
           <button type="button" className="pipeline-button pipeline-button--outline" onClick={save} disabled={busy !== ''} title="Save draft (Ctrl+S)">
             {busy === 'save' ? 'Saving…' : 'Save'}
           </button>
-          <button type="button" className="pipeline-button pipeline-button--accent" onClick={run} disabled={busy !== ''} title="Run pipeline (Ctrl+Enter)">
+          <button type="button" className="pipeline-button pipeline-button--accent" onClick={() => { setActiveTab('run'); setDrawerOpen(true); }} disabled={busy !== ''} title="Run pipeline (Ctrl+Enter)">
             {busy === 'run' ? <LoaderCircle className="spin" size={15} /> : <Play size={14} fill="currentColor" />}
             Run
           </button>
@@ -773,7 +776,7 @@ export const PipelineUI = ({ onBack, onLogout }) => {
               <div className="pipeline-empty">
                 <span><Plus size={20} /></span>
                 <strong>Build your first flow</strong>
-                <small>Drag a node from the left library, click to place, or start with a sample flow.</small>
+                <small>Add a node to start your workflow.</small>
                 <button type="button" className="pipeline-empty__cta" onClick={loadStarterFlow}>
                   <Wand2 size={14} /> Load Sample AI Flow
                 </button>
@@ -806,12 +809,7 @@ export const PipelineUI = ({ onBack, onLogout }) => {
                 maskColor="rgba(240,242,248,0.75)"
               />
             </ReactFlow>
-            <div className="canvas-legend" aria-label="Node status legend">
-              <span><i className="legend-running" /> Running</span>
-              <span><i className="legend-done" /> Done</span>
-              <span><i className="legend-warning" /> Needs attention</span>
-              <span><i className="legend-skipped" /> Skipped</span>
-            </div>
+
           </div>
         </section>
       </div>
@@ -819,11 +817,12 @@ export const PipelineUI = ({ onBack, onLogout }) => {
       {/* ── Collapsible Bottom Studio Drawer ── */}
       <section
         className={`studio-drawer ${drawerOpen ? 'studio-drawer--open' : 'studio-drawer--collapsed'}`}
-        aria-label="Workflow studio drawer"
+        aria-label="Workflow panel"
       >
         <div className="studio-drawer__bar">
           <div className="studio-drawer__tabs" role="tablist" aria-label="Pipeline tools">
             {[
+              ['run', 'Run', Play, null],
               ['doctor', 'Flow Doctor', Stethoscope, visibleIssues.length > 0 ? visibleIssues.length : null],
               ['replay', 'Run Replay', Activity, runSteps.length > 0 ? runSteps.length : null],
               ['tests', 'Tests', FlaskConical, testCases.length > 0 ? testCases.length : null],
@@ -832,7 +831,7 @@ export const PipelineUI = ({ onBack, onLogout }) => {
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === tab}
+                aria-selected={drawerOpen && activeTab === tab}
                 key={tab}
                 className={`studio-drawer__tab${activeTab === tab ? ' is-active' : ''}`}
                 onClick={() => {
@@ -861,7 +860,7 @@ export const PipelineUI = ({ onBack, onLogout }) => {
               type="button"
               className="studio-drawer__toggle"
               onClick={() => setDrawerOpen((v) => !v)}
-              aria-label={drawerOpen ? 'Collapse bottom drawer' : 'Expand bottom drawer'}
+              aria-label={drawerOpen ? 'Close panel' : 'Open panel'}
               title={drawerOpen ? 'Collapse drawer' : 'Expand drawer'}
             >
               {drawerOpen ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
@@ -872,6 +871,40 @@ export const PipelineUI = ({ onBack, onLogout }) => {
         {drawerOpen ? (
           <div className="studio-drawer__content">
             {error ? <div className="pipeline-error" role="alert">{error}</div> : null}
+
+            {activeTab === 'run' ? (
+              <div className="run-panel">
+                <h2>Run workflow</h2>
+                <section className="run-panel__section" aria-label="Run inputs">
+                  <h3>Inputs</h3>
+                  {nodes.filter((node) => node.type === 'customInput').map((node) => (
+                    <label className="run-field" key={node.id}>
+                      <span>{node.data?.inputName || node.id}</span>
+                      <textarea value={runInputs[node.id] ?? node.data?.value ?? ''}
+                        onChange={(event) => setRunInputs((current) => ({ ...current, [node.id]: event.target.value }))}
+                        placeholder="Enter a value" />
+                    </label>
+                  ))}
+                  {!nodes.some((node) => node.type === 'customInput') && <p className="run-panel__empty">No inputs in this workflow.</p>}
+                </section>
+                <section className="run-panel__section" aria-label="Run outputs">
+                  <h3>Outputs</h3>
+                  {currentRun ? <span className="run-panel__status" role="status">{currentRun.status === 'ERROR' ? 'Run failed' : 'Run complete'}</span> : null}
+                  {nodes.filter((node) => node.type === 'customOutput').map((node) => {
+                    const step = runSteps.find((item) => item.nodeId === node.id);
+                    const output = step ? safeJson(step.outputJson) : null;
+                    const value = output?.value ?? output;
+                    return <div className="run-field" key={node.id}><span>{node.data?.outputName || node.id}</span>
+                      <pre>{step ? (step.status === 'SKIPPED' ? 'Skipped' : typeof value === 'string' ? value : JSON.stringify(value, null, 2)) : 'Output will appear here'}</pre>
+                    </div>;
+                  })}
+                  {currentRun && <button type="button" className="run-panel__details" onClick={() => { setActiveTab('replay'); setReplayIndex(0); }}>View run details</button>}
+                </section>
+                <button type="button" className="pipeline-button pipeline-button--accent run-panel__submit" onClick={run} disabled={busy !== '' || !nodes.length}>
+                  {busy === 'run' ? <LoaderCircle size={16} className="spin" /> : <Play size={16} />} {busy === 'run' ? 'Running...' : 'Run workflow'}
+                </button>
+              </div>
+            ) : null}
 
             {activeTab === 'doctor' ? (
               <div className="doctor-panel doctor-panel--horizontal">

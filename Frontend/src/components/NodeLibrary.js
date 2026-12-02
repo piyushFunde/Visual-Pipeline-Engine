@@ -1,14 +1,10 @@
 import { useState } from 'react';
 import {
-  ChevronDown,
-  ChevronRight,
   Database,
   GitBranch,
   Globe,
   LogIn,
   LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
   Search,
   Sparkles,
   Timer,
@@ -59,130 +55,38 @@ const CATEGORIES = [
 ];
 
 export function NodeLibrary({ onAdd }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [category, setCategory] = useState('start');
   const [search, setSearch] = useState('');
-  const [openGroups, setOpenGroups] = useState(() => Object.fromEntries(CATEGORIES.map((c) => [c.id, true])));
-
-  const toggle = (id) => setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
-
-  const q = search.trim().toLowerCase();
-  const filtered = CATEGORIES.map((cat) => ({
-    ...cat,
-    nodes: q ? cat.nodes.filter((n) => n.label.toLowerCase().includes(q) || n.subtitle.toLowerCase().includes(q)) : cat.nodes,
-  })).filter((cat) => cat.nodes.length > 0);
-
-  if (collapsed) {
-    return (
-      <div className="node-library node-library--slim" aria-label="Node library collapsed">
-        <button
-          type="button"
-          className="node-library__toggle"
-          onClick={() => setCollapsed(false)}
-          aria-label="Expand node library"
-          title="Open Node Library"
-        >
-          <PanelLeftOpen size={18} />
-        </button>
-        <div className="node-library__slim-icons">
-          {CATEGORIES.flatMap((cat) => cat.nodes).map(({ type, label, icon: Icon, color }) => (
-            <button
-              key={type}
-              type="button"
-              className="node-library__slim-btn"
-              title={label}
-              style={{ '--node-color': color }}
-              onClick={() => onAdd(type)}
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.setData('application/reactflow', type);
-                e.dataTransfer.effectAllowed = 'move';
-              }}
-            >
-              <Icon size={16} />
-            </button>
-          ))}
+  const allNodes = CATEGORIES.flatMap((group) => group.nodes);
+  const groups = [
+    { id: 'start', label: 'Start', nodes: allNodes.filter((node) => ['customInput', 'customOutput', 'text'].includes(node.type)) },
+    ...CATEGORIES.filter((group) => !['inputs', 'outputs'].includes(group.id)),
+    { id: 'triggers', label: 'Triggers', nodes: allNodes.filter((node) => node.type === 'webhook') },
+  ];
+  const query = search.trim().toLowerCase();
+  const visible = query ? allNodes.filter((node) => (node.label + node.subtitle).toLowerCase().includes(query))
+    : groups.find((group) => group.id === category).nodes;
+  return (
+    <section className="node-shelf" aria-label="Node library">
+      <div className="node-shelf__navigation">
+        <label className="node-shelf__search"><Search size={16} />
+          <input type="search" aria-label="Search nodes" placeholder="Search nodes" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <div className="node-shelf__categories" role="tablist" aria-label="Node categories">
+          {groups.map((group) => <button key={group.id} type="button" role="tab" aria-selected={category === group.id && !query}
+            onClick={() => { setCategory(group.id); setSearch(''); }}>{group.label}</button>)}
         </div>
       </div>
-    );
-  }
-
-  return (
-    <div className="node-library" aria-label="Node library">
-      {/* Header */}
-      <div className="node-library__head">
-        <span className="node-library__title">Nodes</span>
-        <button
-          type="button"
-          className="node-library__toggle"
-          onClick={() => setCollapsed(true)}
-          aria-label="Collapse node library"
-        >
-          <PanelLeftClose size={16} />
-        </button>
-      </div>
-
-      {/* Search */}
-      <div className="node-library__search-wrap">
-        <Search size={13} className="node-library__search-icon" />
-        <input
-          className="node-library__search"
-          type="search"
-          placeholder="Search nodes…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label="Search nodes"
-        />
-      </div>
-
-      {/* Categories */}
-      <div className="node-library__body">
-        {filtered.map((cat) => (
-          <div key={cat.id} className="node-library__group">
-            <button
-              type="button"
-              className="node-library__group-header"
-              onClick={() => toggle(cat.id)}
-              aria-expanded={openGroups[cat.id]}
-            >
-              {openGroups[cat.id] ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-              <span>{cat.label}</span>
-            </button>
-            {openGroups[cat.id] && (
-              <div className="node-library__group-items">
-                {cat.nodes.map(({ type, label, icon: Icon, subtitle, color }) => (
-                  <div
-                    key={type}
-                    className="node-library__item"
-                    style={{ '--node-color': color }}
-                    draggable
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('application/reactflow', type);
-                      e.dataTransfer.effectAllowed = 'move';
-                    }}
-                    onClick={() => onAdd(type)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter') onAdd(type); }}
-                    aria-label={`Add ${label} node`}
-                    title={`Drag or click to add ${label}`}
-                  >
-                    <span className="node-library__item-icon">
-                      <Icon size={14} />
-                    </span>
-                    <div className="node-library__item-info">
-                      <strong>{label}</strong>
-                      <span>{subtitle}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+      <div className="node-shelf__items">
+        {visible.map(({ type, label, icon: Icon }) => (
+          <button key={type} type="button" className="node-shelf__node" draggable aria-label={`Add ${label} node`}
+            onClick={() => onAdd(type)} onDragStart={(event) => {
+              event.dataTransfer.setData('application/reactflow', type);
+              event.dataTransfer.effectAllowed = 'move';
+            }}><Icon size={21} /><span>{label}</span></button>
         ))}
-        {filtered.length === 0 && (
-          <div className="node-library__empty">No nodes match "{search}"</div>
-        )}
+        {!visible.length && <p>No matching nodes</p>}
       </div>
-    </div>
+    </section>
   );
 }
