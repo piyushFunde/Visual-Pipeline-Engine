@@ -99,6 +99,7 @@ export default function AuthPage() {
   const { login: ctxLogin } = useAuth();
   const isSignup = location.pathname === '/signup';
 
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -108,6 +109,11 @@ export default function AuthPage() {
   const [success, setSuccess] = useState(false);
   const [toast, setToast] = useState(null);
   const formRef = useRef(null);
+
+  const handleName = (event) => {
+    setName(event.target.value);
+    setErrors((previous) => ({ ...previous, name: null }));
+  };
 
   const handleEmail = (event) => {
     setEmail(event.target.value);
@@ -121,6 +127,9 @@ export default function AuthPage() {
 
   function validate() {
     const nextErrors = {};
+    if (isSignup && !name.trim()) {
+      nextErrors.name = 'Enter your name.';
+    }
     if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
       nextErrors.email = 'Enter a valid email address.';
     }
@@ -146,7 +155,7 @@ export default function AuthPage() {
     try {
       const userData = isSignup
         ? await authApi.register({
-          name: email.split('@')[0] || 'Replayflow user',
+          name: name.trim(),
           email,
           password,
           marketingOptIn: marketing,
@@ -200,6 +209,24 @@ export default function AuthPage() {
                   />
                   Send me tips, updates and offers
                 </label>
+              )}
+
+              {isSignup && (
+                <div className={`auth-field auth-stagger${errors.name ? ' auth-field--error' : ''}`}>
+                  <label className="auth-label" htmlFor="auth-name">Name</label>
+                  <input
+                    id="auth-name"
+                    type="text"
+                    autoComplete="name"
+                    className="auth-input"
+                    placeholder="Enter your full name"
+                    value={name}
+                    onChange={handleName}
+                    aria-describedby={errors.name ? 'auth-name-err' : undefined}
+                    aria-invalid={!!errors.name}
+                  />
+                  {errors.name && <span id="auth-name-err" className="auth-field-error" role="alert">{errors.name}</span>}
+                </div>
               )}
 
               <div className={`auth-field auth-stagger${errors.email ? ' auth-field--error' : ''}`}>
