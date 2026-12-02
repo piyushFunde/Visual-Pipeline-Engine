@@ -129,9 +129,30 @@ describe('PipelineUI staged workflow', () => {
     jest.clearAllMocks();
   });
 
+  test('keeps the canvas quiet and shows results only in the run panel', async () => {
+    render(<PipelineUI />);
+    expect(screen.queryByRole('heading', { name: 'Flow Doctor' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Run workflow' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Run', exact: true }));
+    expect(global.fetch.mock.calls.some(([url]) => String(url).endsWith('/pipelines/execute'))).toBe(false);
+    fireEvent.change(screen.getByRole('textbox', { name: 'request' }), { target: { value: 'My input' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Run workflow' }));
+    await screen.findByText('Run complete');
+    const request = global.fetch.mock.calls.find(([url]) => String(url).endsWith('/pipelines/execute'));
+    expect(JSON.parse(request[1].body.get('pipeline')).nodes[0].data.value).toBe('My input');
+    expect(screen.getByText('taken')).toBeInTheDocument();
+    expect(useStore.getState().playing).toBe(false);
+    expect(screen.queryByLabelText('Run timeline')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+    expect(screen.queryByRole('heading', { name: 'Run workflow' })).not.toBeInTheDocument();
+  });
+
   test('replay advances through node states and marks an untaken branch skipped', async () => {
     render(<PipelineUI />);
     fireEvent.click(screen.getByRole('button', { name: 'Run', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run workflow' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'View run details' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play', exact: true }));
     await waitFor(() => expect(screen.getByTestId('node-input')).toHaveClass('run-node--active'));
 
     await act(async () => new Promise((resolve) => window.setTimeout(resolve, 1150)));
@@ -147,6 +168,7 @@ describe('PipelineUI staged workflow', () => {
 
   test('Flow Doctor fix updates the Zustand graph as one undoable change', async () => {
     render(<PipelineUI />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Flow Doctor' }));
     await screen.findByText('No max-token limit set');
     fireEvent.click(screen.getByRole('button', { name: 'Set max tokens to 400' }));
 
