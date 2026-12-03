@@ -9,52 +9,118 @@ Its responsive landing page introduces the product and links directly to the Rea
 
 flowchart TD
 
-subgraph group_frontend["Editor Client"]
-  node_editor["React Flow editor<br/>web client"]
+subgraph group_client["Editor client"]
+  node_app["App and routes<br/>[App.js]"]
+  node_authpage["Sign in and signup<br/>[AuthPage.js]"]
+  node_authcontext["Session context<br/>[AuthContext.js]"]
+  node_dashboard["Pipeline dashboard<br/>[DashboardPage.js]"]
+  node_templates["Templates<br/>[TemplatesPage.js]"]
+  node_editor["Pipeline canvas<br/>[ui.js]"]
+  node_nodelibrary["Node library<br/>[NodeLibrary.js]"]
+  node_nodecomponents["Pipeline node views"]
+  node_nodeheader["Node actions<br/>[NodeHeader.js]"]
+  node_edgeview["Run edge status<br/>[PipelineEdge.js]"]
+  node_store["Graph and replay state<br/>[store.js]"]
 end
 
-subgraph group_backend["Spring Backend"]
-  node_application{{"Demo application<br/>Spring Boot entry"}}
-  node_controller["Pipeline controller<br/>REST API"]
-  node_validation["DAG validation<br/>graph service"]
-  node_execution["Execution service<br/>simulation engine"]
-  node_properties["Application properties<br/>runtime config"]
-  node_maven["Maven build<br/>Java 17 build<br/>[pom.xml]"]
-  node_validation_response["Validation metadata<br/>API response"]
-  node_execution_response["Execution logs<br/>API response"]
+subgraph group_services["Frontend services"]
+  node_pipelineapi["Pipeline API client<br/>[pipelineApi.js]"]
+  node_authapi["Authentication API client<br/>[authApi.js]"]
+end
+
+subgraph group_api["Backend API"]
+  node_authcontroller["Authentication endpoints"]
+  node_pipelinecontroller["Pipeline endpoints"]
+  node_runcontroller["Run history endpoints<br/>[RunController.java]"]
+  node_testcontroller["Test case endpoints"]
+  node_templatecontroller["Template endpoints"]
+  node_doctorcontroller["Flow Doctor endpoints"]
+end
+
+subgraph group_workflow["Workflow runtime"]
+  node_dag["DAG validation"]
+  node_execution["Pipeline execution"]
+  node_estimate["Heuristic estimates"]
+  node_doctor["Graph diagnosis"]
+  node_llm["Simulated LLM"]
+  node_testcases["Test case evaluation"]
 end
 
 subgraph group_persistence["Persistence"]
-  node_entity["Pipeline entity<br/>JPA entity"]
-  node_repository["Pipeline repository<br/>Spring Data JPA"]
-  node_h2[("H2 in-memory DB<br/>database")]
+  node_accountrepo[("Account records")]
+  node_pipelinerepo[("Pipeline records")]
+  node_runrepo[("Run and step records<br/>[RunRepository.java]")]
+  node_testrepo[("Test results")]
+  node_h2[("H2 database")]
 end
 
-node_editor -->|"pipeline JSON"| node_controller
-node_application -->|"starts"| node_controller
-node_maven -->|"builds"| node_application
-node_properties -->|"configures"| node_application
-node_controller -->|"parse / validate"| node_validation
-node_validation -->|"DAG result + order"| node_validation_response
-node_validation_response -->|"validation display"| node_editor
-node_validation -->|"valid topological order"| node_execution
-node_controller -->|"execute valid graph"| node_execution
-node_execution -->|"status + logs"| node_execution_response
-node_execution_response -->|"execution result"| node_editor
-node_controller -->|"save / list / load"| node_repository
-node_repository -->|"maps"| node_entity
-node_repository -->|"JPA persistence"| node_h2
-node_properties -->|"in-memory datasource"| node_h2
-node_repository -->|"saved graph for rehydration"| node_editor
+node_user(("Workflow user"))
 
-click node_application "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/DemoApplication.java"
-click node_controller "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/PipelineController.java"
-click node_validation "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/DagValidationService.java"
+node_user -->|"opens studio"| node_app
+node_app -->|"routes to"| node_editor
+node_app -->|"routes to"| node_authpage
+node_app -->|"routes to"| node_dashboard
+node_app -->|"routes to"| node_templates
+node_authpage -->|"updates session"| node_authcontext
+node_authcontext -->|"restores session"| node_authapi
+node_authpage -->|"registers or logs in"| node_authapi
+node_authapi -->|"sends credentials"| node_authcontroller
+node_dashboard -->|"lists and manages"| node_pipelineapi
+node_templates -->|"loads templates"| node_pipelineapi
+node_editor -->|"renders palette"| node_nodelibrary
+node_editor -->|"reads and updates"| node_store
+node_editor -->|"renders node types"| node_nodecomponents
+node_nodecomponents -->|"renders actions"| node_nodeheader
+node_nodeheader -->|"duplicates or removes"| node_store
+node_editor -->|"renders edges"| node_edgeview
+node_editor -->|"saves loads and executes"| node_pipelineapi
+node_pipelineapi -->|"sends pipeline requests"| node_pipelinecontroller
+node_pipelinecontroller -->|"validates graph"| node_dag
+node_pipelinecontroller -->|"executes valid graph"| node_execution
+node_pipelinecontroller -->|"requests estimates"| node_estimate
+node_doctorcontroller -->|"diagnoses graph"| node_doctor
+node_pipelinecontroller -->|"saves and loads"| node_pipelinerepo
+node_pipelinecontroller -->|"records execution"| node_runrepo
+node_runcontroller -->|"retrieves run history"| node_runrepo
+node_testcontroller -->|"manages test cases"| node_testcases
+node_testcontroller -->|"runs test graphs"| node_execution
+node_testcontroller -->|"stores test results"| node_testrepo
+node_authcontroller -->|"stores accounts"| node_accountrepo
+node_pipelinerepo -->|"persists pipelines"| node_h2
+node_runrepo -->|"persists run history"| node_h2
+node_testrepo -->|"persists test results"| node_h2
+node_execution -.->|"uses simulated client"| node_llm
+
+click node_app "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/App.js"
+click node_authpage "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/pages/AuthPage.js"
+click node_authcontext "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/context/AuthContext.js"
+click node_dashboard "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/pages/DashboardPage.js"
+click node_templates "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/pages/TemplatesPage.js"
+click node_editor "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/ui.js"
+click node_nodelibrary "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/components/NodeLibrary.js"
+click node_nodecomponents "https://github.com/piyushfunde/visual-pipeline-engine/tree/main/Frontend/src/nodes"
+click node_nodeheader "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/nodes/NodeHeader.js"
+click node_edgeview "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/nodes/PipelineEdge.js"
+click node_store "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/store.js"
+click node_pipelineapi "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/services/pipelineApi.js"
+click node_authapi "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Frontend/src/services/authApi.js"
+click node_authcontroller "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/AuthController.java"
+click node_pipelinecontroller "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/PipelineController.java"
+click node_runcontroller "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/RunController.java"
+click node_testcontroller "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/TestCaseController.java"
+click node_templatecontroller "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/TemplateController.java"
+click node_doctorcontroller "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/FlowDoctorController.java"
+click node_dag "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/DagValidationService.java"
 click node_execution "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/ExecutionService.java"
-click node_entity "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/PipelineEntity.java"
-click node_repository "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/PipelineRepository.java"
-click node_properties "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/resources/application.properties"
-click node_maven "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/pom.xml"
+click node_estimate "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/EstimateService.java"
+click node_doctor "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/FlowDoctorService.java"
+click node_llm "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/SimulatedLlmClient.java"
+click node_testcases "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/TestCaseEntity.java"
+click node_accountrepo "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/AccountRepository.java"
+click node_pipelinerepo "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/PipelineRepository.java"
+click node_runrepo "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/RunRepository.java"
+click node_testrepo "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/java/com/example/demo/TestResultRepository.java"
+click node_h2 "https://github.com/piyushfunde/visual-pipeline-engine/blob/main/Backend-Java/src/main/resources/application.properties"
 
 classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
 classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
@@ -63,9 +129,11 @@ classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
 classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
 classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
 classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
-class node_editor toneBlue
-class node_application,node_controller,node_validation,node_execution,node_properties,node_maven,node_validation_response,node_execution_response toneAmber
-class node_entity,node_repository,node_h2 toneMint
+class node_app,node_authpage,node_authcontext,node_dashboard,node_templates,node_editor,node_nodelibrary,node_nodecomponents,node_nodeheader,node_edgeview,node_store,node_user toneBlue
+class node_pipelineapi,node_authapi toneAmber
+class node_authcontroller,node_pipelinecontroller,node_runcontroller,node_testcontroller,node_templatecontroller,node_doctorcontroller toneMint
+class node_dag,node_execution,node_estimate,node_doctor,node_llm,node_testcases toneRose
+class node_accountrepo,node_pipelinerepo,node_runrepo,node_testrepo,node_h2 toneIndigo
 
 ```
 
