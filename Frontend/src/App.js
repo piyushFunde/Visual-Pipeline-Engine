@@ -151,7 +151,7 @@ function EditorPage() {
 }
 
 /* ─── Landing page ─── */
-const LANDING_SECTIONS = ['product', 'templates', 'use-cases', 'pricing', 'docs'];
+const LANDING_SECTIONS = ['product', 'templates', 'use-cases', 'about', 'pricing', 'docs'];
 
 function LandingPage() {
   const navigate = useNavigate();
@@ -200,6 +200,7 @@ function LandingPage() {
           <a href="#home" className={`site-nav-link${activeSection === 'home' ? ' is-active' : ''}`}>Home</a>
           <a href="#product" className={`site-nav-link${activeSection === 'product' ? ' is-active' : ''}`}>Core Capabilities</a>
           <a href="#use-cases" className={`site-nav-link${activeSection === 'use-cases' ? ' is-active' : ''}`}>How It Works</a>
+          <a href="#about" className={`site-nav-link${activeSection === 'about' ? ' is-active' : ''}`}>About Replayflow</a>
         </nav>
         <div className="header-actions">
           <Link className="header-contact" to="/login">Sign In</Link>
@@ -334,6 +335,41 @@ function LandingPage() {
             <Reveal as="button" className="button button-light" delay={460} type="button" onClick={() => navigate('/editor/new')}>
               Make your first flow <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
             </Reveal>
+          </div>
+        </section>
+
+        {/* ── About Replayflow ── */}
+        <section className="about-section" id="about">
+          <div className="section-heading">
+            <Reveal as="p" className="eyebrow" delay={0}>
+              <span className="eyebrow-line" aria-hidden="true" /> ABOUT REPLAYFLOW
+            </Reveal>
+            <Reveal as="h2" delay={120}>Built for clear,<br /><em>observable</em> AI workflows.</Reveal>
+          </div>
+          <div className="about-grid">
+            {[
+              {
+                tag: '01 / WHAT IS REPLAYFLOW',
+                title: 'Visual DAG Workflow Studio',
+                desc: 'A node-based canvas for designing AI and automation pipelines. Connect Input, Text, LLM, Condition, API, Database, Timer, and Webhook nodes on one visual graph instead of burying logic in glue scripts.',
+              },
+              {
+                tag: '02 / WHY REPLAYFLOW',
+                title: 'No Black-Box Execution',
+                desc: 'Traditional pipeline tools hide what happened inside a run. Replayflow gives you step-by-step execution replay, per-node latency and cost estimates, and Flow Doctor validation with 1-click fixes before you ship.',
+              },
+              {
+                tag: '03 / ABOUT THE APPLICATION',
+                title: 'From Prototype to Production',
+                desc: 'Powered by a ReactFlow studio frontend and a Spring Boot DAG execution engine. Save versioned workflows, run automated test cases against past runs, and export Chatbot or REST API endpoints.',
+              },
+            ].map((item, i) => (
+              <Reveal as="article" className="about-card" delay={i * 100} key={item.tag}>
+                <span className="about-tag">{item.tag}</span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </Reveal>
+            ))}
           </div>
         </section>
 

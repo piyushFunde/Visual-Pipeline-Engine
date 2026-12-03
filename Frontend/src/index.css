@@ -667,6 +667,11 @@ a:focus-visible {
   border-bottom-color: rgba(255, 255, 255, 0.16);
 }
 
+.site-header[data-section="about"] {
+  background: rgba(30, 30, 32, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
 .site-header[data-section="pricing"] {
   background: rgba(22, 22, 22, 0.94);
   border-bottom-color: rgba(255, 255, 255, 0.14);
@@ -4824,4 +4829,65 @@ a:focus-visible {
   min-height: 26px !important;
   padding: 0 9px !important;
   font-size: 9px !important;
+}
+
+/* ─── About Replayflow Section ─── */
+.about-section {
+  padding: 108px max(40px, calc((100% - 1240px) / 2));
+  border-top: 1px solid var(--line);
+  background: #202020;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.about-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: #191919;
+  transition: border-color 200ms ease, transform 200ms ease;
+}
+
+.about-card:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-2px);
+}
+
+.about-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.about-card h3 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.about-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #b7b5b1;
+}
+
+@media (max-width: 980px) {
+  .about-section {
+    padding: 84px 24px;
+  }
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
 }
