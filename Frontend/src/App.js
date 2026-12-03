@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Routes, Route, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowDown,
@@ -151,19 +151,55 @@ function EditorPage() {
 }
 
 /* ─── Landing page ─── */
+const LANDING_SECTIONS = ['product', 'templates', 'use-cases', 'pricing', 'docs'];
+
 function LandingPage() {
   const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState('home');
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    let frameId = null;
+    const updateActiveSection = () => {
+      frameId = null;
+      const y = window.scrollY || window.pageYOffset || 0;
+      setIsScrolled(y > 12);
+      let current = 'home';
+      for (const id of LANDING_SECTIONS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= 130) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+    const onScroll = () => {
+      if (frameId === null) {
+        frameId = window.requestAnimationFrame(updateActiveSection);
+      }
+    };
+    updateActiveSection();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frameId !== null) window.cancelAnimationFrame(frameId);
+    };
+  }, []);
   return (
     <div className="landing-page" id="home">
-      <header className="site-header site-header--vs">
+      <header className={`site-header site-header--vs${isScrolled ? ' is-scrolled' : ''}`} data-section={activeSection}>
         <a className="brand" href="#home" aria-label="Replayflow home">
           <ReplayflowMark />
           <span>Replayflow</span>
         </a>
         <nav className="site-nav site-nav--vs" aria-label="Main navigation">
-          <a href="#home" className="site-nav-link">Home</a>
-          <a href="#product" className="site-nav-link">Core Capabilities</a>
-          <a href="#use-cases" className="site-nav-link">How It Works</a>
+          <a href="#home" className={`site-nav-link${activeSection === 'home' ? ' is-active' : ''}`}>Home</a>
+          <a href="#product" className={`site-nav-link${activeSection === 'product' ? ' is-active' : ''}`}>Core Capabilities</a>
+          <a href="#use-cases" className={`site-nav-link${activeSection === 'use-cases' ? ' is-active' : ''}`}>How It Works</a>
         </nav>
         <div className="header-actions">
           <Link className="header-contact" to="/login">Sign In</Link>

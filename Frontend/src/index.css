@@ -568,7 +568,7 @@ a:focus-visible {
   --line: rgba(255, 255, 255, 0.12);
   --accent: #c6d8c8;
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: clip;
   background: var(--page-bg);
   color: var(--ink);
   font-family: 'Segoe UI', Arial, sans-serif;
@@ -624,16 +624,57 @@ a:focus-visible {
 }
 
 .site-header {
-  position: relative;
-  z-index: 3;
+  position: sticky;
+  top: 0;
+  z-index: 50;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 30px;
-  width: min(100% - 80px, 1440px);
-  min-height: 104px;
+  width: 100%;
+  padding: 0 max(40px, calc((100% - 1440px) / 2));
+  min-height: 84px;
   margin: 0 auto;
+  background: rgba(25, 25, 25, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
+  transition: background-color 280ms ease, border-color 280ms ease, box-shadow 280ms ease, min-height 240ms ease;
+}
+
+.site-header.is-scrolled {
+  min-height: 72px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.site-header[data-section="home"] {
+  background: rgba(25, 25, 25, 0.85);
+  border-bottom-color: rgba(255, 255, 255, 0.10);
+}
+
+.site-header[data-section="product"] {
+  background: rgba(34, 34, 34, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+.site-header[data-section="templates"] {
+  background: rgba(28, 28, 30, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.site-header[data-section="use-cases"] {
+  background: rgba(25, 25, 25, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+.site-header[data-section="pricing"] {
+  background: rgba(22, 22, 22, 0.94);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.site-header[data-section="docs"] {
+  background: rgba(18, 18, 19, 0.96);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 
 .brand {
@@ -1816,14 +1857,15 @@ a:focus-visible {
 }
 
 @media (max-width: 980px) {
-  .site-header,
   .hero-section {
     width: min(100% - 48px, 1440px);
   }
 
   .site-header {
     grid-template-columns: 1fr auto 1fr;
-    min-height: 86px;
+    width: 100%;
+    padding: 0 24px;
+    min-height: 76px;
     gap: 14px;
   }
 
@@ -1953,13 +1995,14 @@ a:focus-visible {
     scroll-padding-top: 68px;
   }
 
-  .site-header,
   .hero-section {
     width: calc(100% - 36px);
   }
 
   .site-header {
-    min-height: 72px;
+    width: 100%;
+    padding: 0 18px;
+    min-height: 68px;
     gap: 12px;
   }
 
@@ -4016,6 +4059,12 @@ a:focus-visible {
 }
 
 .site-nav-link:hover { color: var(--accent); }
+
+.site-nav-link.is-active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
 
 .mega-menu-wrap {
   position: relative;
