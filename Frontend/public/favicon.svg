@@ -1,13 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Replayflow logo">
-  <defs>
-    <linearGradient id="pipe-bg" x1="0%" x2="100%" y1="0%" y2="100%">
-      <stop offset="0%" stop-color="#111827"/>
-      <stop offset="100%" stop-color="#1f2937"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#pipe-bg)"/>
-  <path d="M30 10a18 18 0 0 0 0 36h8V26h-8a10 10 0 0 1 0-20h10v10H30v10h18V10H30Z" fill="#f8fafc" opacity="0.96"/>
-  <circle cx="19" cy="41" r="3" fill="#7dd3fc"/>
-  <circle cx="30" cy="41" r="3" fill="#7dd3fc"/>
-  <circle cx="41" cy="41" r="3" fill="#7dd3fc"/>
+  <rect width="64" height="64" rx="16" fill="#161617"/>
+  <g transform="translate(0, 2)" color="#a3d5b7">
+    <circle cx="14" cy="46" r="5.5" fill="currentColor"/>
+    <path d="M16 46 C27 46 23 26 35 26" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path d="M35 14.5 C35 12.8 36.9 11.8 38.4 12.8 L53.4 23.4 C54.7 24.3 54.7 26.3 53.4 27.2 L38.4 37.8 C36.9 38.8 35 37.8 35 36.1 Z" fill="currentColor"/>
+  </g>
 </svg>
