@@ -239,8 +239,8 @@ function LandingPage() {
         </nav>
         <div className="header-actions">
           <Link className="header-contact" to="/login">Sign In</Link>
-          <Link className="button button-light button-small" to="/login">
-            Start Building Free <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
+          <Link className="button button-light button-small" to="/signup">
+            Create Account <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </div>
       </header>
@@ -425,7 +425,7 @@ function LandingPage() {
                 <ul className="pricing-features">
                   {plan.features.map((f) => <li key={f}><span>✓</span>{f}</li>)}
                 </ul>
-                <Link to="/login" className={`pricing-cta${plan.accent ? ' pricing-cta--accent' : ''}`}>{plan.cta}</Link>
+                <Link to={plan.name === 'Starter' ? '/signup' : '/login'} className={`pricing-cta${plan.accent ? ' pricing-cta--accent' : ''}`}>{plan.cta}</Link>
               </Reveal>
             ))}
           </div>
