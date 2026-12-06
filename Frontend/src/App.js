@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Routes, Route, useNavigate, useLocation, Link } from 'react-router-dom';
+import { Routes, Route, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -17,6 +17,7 @@ import RequireAuth from './components/RequireAuth';
 import AuthPage from './pages/AuthPage';
 import DashboardPage from './pages/DashboardPage';
 import TemplatesPage from './pages/TemplatesPage';
+import LegalPage from './pages/LegalPage';
 import { useAuth } from './context/AuthContext';
 
 /* ─── Scroll-reveal hook ─── */
@@ -149,24 +150,6 @@ function EditorPage() {
 const LANDING_SECTIONS = ['product', 'templates', 'use-cases', 'about', 'pricing', 'docs'];
 
 const FOOTER_INFO = {
-  privacy: {
-    title: 'Privacy Policy',
-    updated: 'Updated December 2026',
-    points: [
-      'Replayflow stores only the account details (name, email, hashed password) and workflow graphs you explicitly save.',
-      'Workflow inputs, test cases, and execution logs stay isolated to your workspace session and are never sold or shared with third parties.',
-      'You can delete saved pipelines and test cases from your workspace at any time.',
-    ],
-  },
-  terms: {
-    title: 'Terms of Service',
-    updated: 'Updated December 2026',
-    points: [
-      'You retain full ownership of all workflows, prompts, templates, and outputs you build in Replayflow.',
-      'You are responsible for API keys, webhook endpoints, and external services connected to your pipelines.',
-      'Do not use Replayflow workflows to send spam, abuse third-party APIs, or violate applicable laws.',
-    ],
-  },
   security: {
     title: 'Security',
     updated: 'Built-in Safeguards',
@@ -189,17 +172,9 @@ const FOOTER_INFO = {
 
 function LandingPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
   const [footerModalKey, setFooterModalKey] = useState(null);
-
-  useEffect(() => {
-    const legalKey = new URLSearchParams(location.search).get('legal');
-    if (legalKey && Object.prototype.hasOwnProperty.call(FOOTER_INFO, legalKey)) {
-      setFooterModalKey(legalKey);
-    }
-  }, [location.search]);
 
   useEffect(() => {
     let frameId = null;
@@ -483,8 +458,8 @@ function LandingPage() {
             </div>
             <div className="footer-column">
               <strong>Legal &amp; Contact</strong>
-              <button type="button" className="footer-link-btn" onClick={() => setFooterModalKey('privacy')}>Privacy</button>
-              <button type="button" className="footer-link-btn" onClick={() => setFooterModalKey('terms')}>Terms</button>
+              <Link to="/privacy">Privacy</Link>
+              <Link to="/terms">Terms</Link>
               <button type="button" className="footer-link-btn" onClick={() => setFooterModalKey('security')}>Security</button>
               <button type="button" className="footer-link-btn" onClick={() => setFooterModalKey('contact')}>Contact</button>
             </div>
@@ -535,6 +510,8 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<AuthPage />} />
       <Route path="/signup" element={<AuthPage />} />
+      <Route path="/privacy" element={<LegalPage type="privacy" />} />
+      <Route path="/terms" element={<LegalPage type="terms" />} />
       <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
       <Route path="/templates" element={<RequireAuth><TemplatesPage /></RequireAuth>} />
       <Route path="/editor/:pipelineId" element={<RequireAuth><EditorPage /></RequireAuth>} />
