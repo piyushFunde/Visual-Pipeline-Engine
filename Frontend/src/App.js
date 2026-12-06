@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Routes, Route, useNavigate, Link } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -189,9 +189,17 @@ const FOOTER_INFO = {
 
 function LandingPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
   const [footerModalKey, setFooterModalKey] = useState(null);
+
+  useEffect(() => {
+    const legalKey = new URLSearchParams(location.search).get('legal');
+    if (legalKey && Object.prototype.hasOwnProperty.call(FOOTER_INFO, legalKey)) {
+      setFooterModalKey(legalKey);
+    }
+  }, [location.search]);
 
   useEffect(() => {
     let frameId = null;
@@ -235,7 +243,7 @@ function LandingPage() {
           <a href="#home" className={`site-nav-link${activeSection === 'home' ? ' is-active' : ''}`}>Home</a>
           <a href="#product" className={`site-nav-link${activeSection === 'product' ? ' is-active' : ''}`}>Core Capabilities</a>
           <a href="#use-cases" className={`site-nav-link${activeSection === 'use-cases' ? ' is-active' : ''}`}>How It Works</a>
-          <a href="#about" className={`site-nav-link${activeSection === 'about' ? ' is-active' : ''}`}>About Replayflow</a>
+          <a href="#about" className={`site-nav-link${activeSection === 'about' ? ' is-active' : ''}`}>About</a>
         </nav>
         <div className="header-actions">
           <Link className="header-contact" to="/login">Sign In</Link>
@@ -463,7 +471,7 @@ function LandingPage() {
               <a href="#product">Core Capabilities</a>
               <a href="#templates">Templates</a>
               <a href="#use-cases">How It Works</a>
-              <a href="#about">About Replayflow</a>
+              <a href="#about">About</a>
               <a href="#pricing">Pricing</a>
             </div>
             <div className="footer-column">

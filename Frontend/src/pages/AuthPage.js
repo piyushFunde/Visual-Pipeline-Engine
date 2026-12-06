@@ -272,7 +272,7 @@ export default function AuthPage() {
 
               {isSignup && (
                 <p className="auth-terms auth-stagger">
-                  By signing up, you accept the <a href="#privacy">privacy policy</a> and <a href="#terms">terms of service</a>.
+                  By signing up, you accept the <Link to="/?legal=privacy">privacy policy</Link> and <Link to="/?legal=terms">terms of service</Link>.
                 </p>
               )}
 
