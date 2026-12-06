@@ -1,6 +1,7 @@
 .dash-shell{background:#f8f9fb!important;color:#172033!important;grid-template-columns:270px minmax(0,1fr)!important;min-height:100vh}
 .dash-sidebar{background:#f1f3f5!important;border-right:1px solid #d9dee5!important;padding:22px 10px!important}
 .dash-brand,.dash-nav-item,.dash-workspace-badge,.dash-user-info strong,.dash-topbar h1{color:#182338!important}
+.dash-brand-mark{display:block;width:32px;height:32px;flex:0 0 32px}
 .dash-workspace-badge{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent!important;border:0;padding:12px!important;font-weight:600}
 .dash-nav{margin-top:10px}.dash-nav-item{border-radius:6px!important;font-size:15px!important}.dash-nav-item--active{background:white!important;box-shadow:0 1px 4px #16203312;color:#334155!important}
 .dash-main{background:#fff!important;padding:22px 30px!important}.dash-topbar{border-bottom:1px solid #e1e5eb;padding-bottom:20px}.dash-topbar h1{font:600 18px Arial,sans-serif!important}.dash-topbar p{display:none}.dash-new-btn{background:#6557ff!important;color:white!important;border-radius:6px!important}

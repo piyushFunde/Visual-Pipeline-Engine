@@ -22,7 +22,7 @@ import './DashboardPage.css';
 
 function ReplayflowMark() {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" style={{ color: '#a3d5b7' }}>
+    <svg className="dash-brand-mark" viewBox="0 0 32 32" aria-hidden="true" fill="none" style={{ color: '#a3d5b7' }}>
       <circle cx="6.5" cy="23.5" r="3" fill="currentColor" stroke="none" />
       <path d="M7.5 23.5 C13.5 23.5 11.5 13 17.5 13" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" fill="none" />
       <path d="M17.5 7.2 C17.5 6.3 18.5 5.8 19.3 6.3 L27.3 11.9 C28 12.4 28 13.4 27.3 13.9 L19.3 19.5 C18.5 20 17.5 19.5 17.5 18.6 Z" fill="currentColor" stroke="none" />

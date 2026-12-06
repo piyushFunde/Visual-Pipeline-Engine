@@ -148,10 +148,50 @@ function EditorPage() {
 /* ─── Landing page ─── */
 const LANDING_SECTIONS = ['product', 'templates', 'use-cases', 'about', 'pricing', 'docs'];
 
+const FOOTER_INFO = {
+  privacy: {
+    title: 'Privacy Policy',
+    updated: 'Updated December 2026',
+    points: [
+      'Replayflow stores only the account details (name, email, hashed password) and workflow graphs you explicitly save.',
+      'Workflow inputs, test cases, and execution logs stay isolated to your workspace session and are never sold or shared with third parties.',
+      'You can delete saved pipelines and test cases from your workspace at any time.',
+    ],
+  },
+  terms: {
+    title: 'Terms of Service',
+    updated: 'Updated December 2026',
+    points: [
+      'You retain full ownership of all workflows, prompts, templates, and outputs you build in Replayflow.',
+      'You are responsible for API keys, webhook endpoints, and external services connected to your pipelines.',
+      'Do not use Replayflow workflows to send spam, abuse third-party APIs, or violate applicable laws.',
+    ],
+  },
+  security: {
+    title: 'Security',
+    updated: 'Built-in Safeguards',
+    points: [
+      'Passwords are hashed with PBKDF2-HMAC-SHA256 (210,000 iterations) with per-account random salts.',
+      'Authentication uses HTTP-only session cookies with strict CORS origin validation.',
+      'DAG validation and Flow Doctor checks prevent infinite cycles and malformed graph execution.',
+    ],
+  },
+  contact: {
+    title: 'Contact',
+    updated: 'Get in Touch',
+    points: [
+      'Questions, bug reports, or feature requests? Open an issue or pull request on GitHub.',
+      'Repository: github.com/piyushFunde/Visual-Pipeline-Engine',
+      'Email: support@replayflow.dev',
+    ],
+  },
+};
+
 function LandingPage() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
+  const [footerModalKey, setFooterModalKey] = useState(null);
 
   useEffect(() => {
     let frameId = null;
@@ -199,8 +239,8 @@ function LandingPage() {
         </nav>
         <div className="header-actions">
           <Link className="header-contact" to="/login">Sign In</Link>
-          <Link className="button button-light button-small" to="/login">
-            Start Building Free <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
+          <Link className="button button-light button-small" to="/signup">
+            Create Account <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </div>
       </header>
@@ -385,7 +425,7 @@ function LandingPage() {
                 <ul className="pricing-features">
                   {plan.features.map((f) => <li key={f}><span>✓</span>{f}</li>)}
                 </ul>
-                <Link to="/login" className={`pricing-cta${plan.accent ? ' pricing-cta--accent' : ''}`}>{plan.cta}</Link>
+                <Link to={plan.name === 'Starter' ? '/signup' : '/login'} className={`pricing-cta${plan.accent ? ' pricing-cta--accent' : ''}`}>{plan.cta}</Link>
               </Reveal>
             ))}
           </div>
@@ -418,40 +458,64 @@ function LandingPage() {
           </div>
           <div className="footer-columns">
             <div className="footer-column">
-              <strong>Product</strong>
-              <Link to="/editor/new">Workflow Studio</Link>
-              <Link to="/templates">Templates</Link>
-              <a href="#product">Flow Doctor</a>
+              <strong>Sections</strong>
+              <a href="#home">Home</a>
+              <a href="#product">Core Capabilities</a>
+              <a href="#templates">Templates</a>
+              <a href="#use-cases">How It Works</a>
+              <a href="#about">About Replayflow</a>
               <a href="#pricing">Pricing</a>
             </div>
             <div className="footer-column">
-              <strong>Solutions</strong>
-              <a href="#use-cases">Customer Support</a>
-              <a href="#use-cases">Sales Outreach</a>
-              <a href="#templates">Document QA</a>
-              <a href="#product">RAG Pipelines</a>
-            </div>
-            <div className="footer-column">
-              <strong>Platform</strong>
-              <a href="#product">Run Replay</a>
-              <a href="#product">Deploy as Chatbot</a>
-              <a href="#product">REST API</a>
+              <strong>Workspace</strong>
+              <Link to="/editor/new">Workflow Studio</Link>
               <Link to="/dashboard">Dashboard</Link>
-            </div>
-            <div className="footer-column">
-              <strong>Account</strong>
               <Link to="/login">Sign In</Link>
               <Link to="/signup">Create Account</Link>
-              <a href="#pricing">Starter Plan</a>
-              <a href="#home">Back to top</a>
+            </div>
+            <div className="footer-column">
+              <strong>Legal &amp; Contact</strong>
+              <button type="button" className="footer-link-btn" onClick={() => setFooterModalKey('privacy')}>Privacy</button>
+              <button type="button" className="footer-link-btn" onClick={() => setFooterModalKey('terms')}>Terms</button>
+              <button type="button" className="footer-link-btn" onClick={() => setFooterModalKey('security')}>Security</button>
+              <button type="button" className="footer-link-btn" onClick={() => setFooterModalKey('contact')}>Contact</button>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Replayflow. All rights reserved.</span>
-          <span>Visual AI Pipeline Studio</span>
+          <span>© 2026 Replayflow. Visual AI workflow studio.</span>
+          <a href="#home">Back to top ↑</a>
         </div>
       </footer>
+
+      {footerModalKey && FOOTER_INFO[footerModalKey] && (
+        <div className="footer-info-backdrop" onClick={() => setFooterModalKey(null)}>
+          <div className="footer-info-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="footer-info-title">
+            <div className="footer-info-header">
+              <div>
+                <span className="footer-info-eyebrow">{FOOTER_INFO[footerModalKey].updated}</span>
+                <h3 id="footer-info-title">{FOOTER_INFO[footerModalKey].title}</h3>
+              </div>
+              <button type="button" className="footer-info-close" onClick={() => setFooterModalKey(null)} aria-label="Close">×</button>
+            </div>
+            <ul className="footer-info-list">
+              {FOOTER_INFO[footerModalKey].points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+            {footerModalKey === 'contact' && (
+              <a
+                className="footer-info-link"
+                href="https://github.com/piyushFunde/Visual-Pipeline-Engine"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open GitHub Repository <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
