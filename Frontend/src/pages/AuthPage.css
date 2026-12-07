@@ -253,7 +253,7 @@
   transition: opacity 460ms ease, transform 460ms ease;
 }
 
-.auth-stagger--visible {
+.auth-form-wrap--revealed .auth-stagger {
   opacity: 1;
   transform: translateY(0);
 }

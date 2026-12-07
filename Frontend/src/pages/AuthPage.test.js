@@ -4,7 +4,7 @@ import AuthPage from './AuthPage';
 import * as authApi from '../services/authApi';
 
 jest.mock('react-router-dom', () => ({
-  useLocation: () => ({ pathname: '/signup' }),
+  useLocation: () => ({ pathname: globalThis.location.pathname }),
   useNavigate: () => jest.fn(),
   Link: 'a',
 }));
@@ -18,9 +18,10 @@ jest.mock('../services/authApi', () => ({
   login: jest.fn(),
 }));
 
-describe('AuthPage signup', () => {
+describe('AuthPage authentication', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    window.history.replaceState({}, '', '/signup');
   });
 
   test('shows the signup form with name, email, and password and registers the user', async () => {
@@ -50,5 +51,30 @@ describe('AuthPage signup', () => {
         marketingOptIn: true,
       });
     });
+
+  });
+
+  test('keeps login fields visible and shows server errors after failed login', async () => {
+    window.history.replaceState({}, '', '/login');
+    authApi.login.mockRejectedValue(new Error('Invalid email or password.'));
+    render(<AuthPage />);
+
+    const emailInput = screen.getByLabelText(/email/i);
+    const passwordInput = screen.getByLabelText('Password', { exact: true });
+
+    fireEvent.change(emailInput, { target: { value: 'taylor@example.com' } });
+    fireEvent.change(passwordInput, { target: { value: 'incorrect-password' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /log in/i }));
+      await Promise.resolve();
+    });
+
+    const error = await screen.findByRole('alert');
+    expect(error).toHaveTextContent('Invalid email or password.');
+    expect(error).toBeVisible();
+    expect(emailInput).toBeVisible();
+    expect(emailInput).toHaveValue('taylor@example.com');
+    expect(passwordInput).toBeVisible();
+    expect(passwordInput).toHaveValue('incorrect-password');
   });
 });
