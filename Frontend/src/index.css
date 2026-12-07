@@ -4897,15 +4897,16 @@ a:focus-visible {
   padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: #9e9b95;
   font: inherit;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
   transition: color 160ms ease;
 }
 
 .footer-link-btn:hover {
-  color: var(--ink);
+  color: #ffffff;
 }
 
 .footer-info-backdrop {
