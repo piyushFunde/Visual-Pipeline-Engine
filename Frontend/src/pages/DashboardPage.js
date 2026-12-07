@@ -146,7 +146,13 @@ export default function DashboardPage() {
           </button>
         </div>
 
-        <div className="project-folders"><div><strong>Folders</strong><span>· 0 Items</span></div><button><FolderPlus size={15}/> Add Folder</button></div><div className="project-section-title">Projects <small>· {filtered.length} Items</small></div><div className="dash-toolbar">
+        <div className="project-folders">
+          <div><strong>Folders</strong><span>· 0 Items</span></div>
+          <button type="button">
+            <FolderPlus size={15} aria-hidden="true" focusable="false" /> Add Folder
+          </button>
+        </div>
+        <div className="project-section-title">Projects <small>· {filtered.length} Items</small></div><div className="dash-toolbar">
           <div className="dash-search">
             <Search size={14} />
             <input
