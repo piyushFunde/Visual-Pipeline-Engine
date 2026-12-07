@@ -106,6 +106,7 @@ export default function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [toast, setToast] = useState(null);
+  const [staggerRevealed, setStaggerRevealed] = useState(false);
   const formRef = useRef(null);
 
   const handleName = (event) => {
@@ -173,8 +174,8 @@ export default function AuthPage() {
     const items = formRef.current?.querySelectorAll('.auth-stagger') || [];
     items.forEach((item, index) => {
       item.style.transitionDelay = `${index * 45}ms`;
-      item.classList.add('auth-stagger--visible');
     });
+    setStaggerRevealed(true);
   }, [isSignup]);
 
   return (
@@ -183,7 +184,7 @@ export default function AuthPage() {
         <LeftPanel />
 
         <div className="auth-right">
-          <div className="auth-form-wrap" ref={formRef}>
+          <div className={`auth-form-wrap${staggerRevealed ? ' auth-form-wrap--revealed' : ''}`} ref={formRef}>
             <div className="auth-stagger">
               <h1 className="auth-heading">{isSignup ? 'Create an account' : 'Welcome back'}</h1>
               <p className="auth-subheading">
