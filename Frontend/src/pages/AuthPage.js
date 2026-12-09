@@ -26,17 +26,6 @@ function GoogleMark() {
   );
 }
 
-function MicrosoftMark() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="auth-provider-icon auth-provider-icon--microsoft">
-      <path fill="#f25022" d="M1 1h8.5v8.5H1z" />
-      <path fill="#7fba00" d="M10.5 1H19v8.5h-8.5z" />
-      <path fill="#00a4ef" d="M1 10.5h8.5V19H1z" />
-      <path fill="#ffb900" d="M10.5 10.5H19V19h-8.5z" />
-    </svg>
-  );
-}
-
 function Toast({ message, onDone }) {
   useEffect(() => {
     const timer = setTimeout(onDone, 3000);
@@ -290,9 +279,6 @@ export default function AuthPage() {
               <div className="auth-oauth auth-stagger">
                 <button type="button" className="auth-btn-oauth" onClick={() => setToast('Google sign-in is not available yet.')}>
                   <GoogleMark />Continue with Google
-                </button>
-                <button type="button" className="auth-btn-oauth" onClick={() => setToast('Microsoft sign-in is not available yet.')}>
-                  <MicrosoftMark />Continue with Microsoft
                 </button>
               </div>
 

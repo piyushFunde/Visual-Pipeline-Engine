@@ -77,4 +77,11 @@ describe('AuthPage authentication', () => {
     expect(passwordInput).toBeVisible();
     expect(passwordInput).toHaveValue('incorrect-password');
   });
+
+  test('does not show Microsoft sign-in', () => {
+    window.history.replaceState({}, '', '/login');
+    render(<AuthPage />);
+
+    expect(screen.queryByRole('button', { name: /continue with microsoft/i })).not.toBeInTheDocument();
+  });
 });
