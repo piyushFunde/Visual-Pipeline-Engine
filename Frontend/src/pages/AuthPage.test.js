@@ -4,7 +4,7 @@ import AuthPage from './AuthPage';
 import * as authApi from '../services/authApi';
 
 jest.mock('react-router-dom', () => ({
-  useLocation: () => ({ pathname: globalThis.location.pathname }),
+  useLocation: () => ({ pathname: globalThis.location.pathname, search: globalThis.location.search }),
   useNavigate: () => jest.fn(),
   Link: 'a',
 }));
@@ -16,12 +16,15 @@ jest.mock('../context/AuthContext', () => ({
 jest.mock('../services/authApi', () => ({
   register: jest.fn(),
   login: jest.fn(),
+  getProviders: jest.fn(),
+  googleLoginUrl: jest.fn(() => 'http://localhost:8081/oauth2/authorization/google'),
 }));
 
 describe('AuthPage authentication', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     window.history.replaceState({}, '', '/signup');
+    authApi.getProviders.mockReturnValue(new Promise(() => {}));
   });
 
   test('shows the signup form with name, email, and password and registers the user', async () => {
@@ -83,5 +86,21 @@ describe('AuthPage authentication', () => {
     render(<AuthPage />);
 
     expect(screen.queryByRole('button', { name: /continue with microsoft/i })).not.toBeInTheDocument();
+  });
+
+  test('shows an accessible Google sign-in link when OAuth is enabled', async () => {
+    authApi.getProviders.mockResolvedValue({ google: true });
+    authApi.googleLoginUrl.mockReturnValue('http://localhost:8081/oauth2/authorization/google');
+    render(<AuthPage />);
+
+    const googleLink = await screen.findByRole('link', { name: /continue with google/i });
+    expect(googleLink).toHaveAttribute('href', 'http://localhost:8081/oauth2/authorization/google');
+  });
+
+  test('shows an accessible error when Google sign-in returns an OAuth failure', () => {
+    window.history.replaceState({}, '', '/login?oauthError=1');
+    render(<AuthPage />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Google sign-in could not be completed.');
   });
 });

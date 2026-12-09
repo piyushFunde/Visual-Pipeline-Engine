@@ -15,6 +15,7 @@ import javax.crypto.spec.PBEKeySpec;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -34,9 +35,18 @@ public class AuthController {
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final AccountRepository accountRepository;
+    @Value("${app.auth.google.client-id:}")
+    private String googleClientId;
+    @Value("${app.auth.google.client-secret:}")
+    private String googleClientSecret;
 
     public AuthController(AccountRepository accountRepository) {
         this.accountRepository = accountRepository;
+    }
+
+    @GetMapping("/auth/providers")
+    public Map<String, Boolean> availableProviders() {
+        return Map.of("google", !googleClientId.isBlank() && !googleClientSecret.isBlank());
     }
 
     @PostMapping("/auth/register")
@@ -74,7 +84,8 @@ public class AuthController {
 
         AccountEntity account = accountRepository.findByEmail(normalizeEmail(credentials.email()))
                 .orElse(null);
-        if (account == null || !passwordMatches(credentials.password(), account.getPasswordHash())) {
+        if (account == null || account.getPasswordHash() == null
+                || !passwordMatches(credentials.password(), account.getPasswordHash())) {
             return error(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
         }
 

@@ -26,15 +26,6 @@ function GoogleMark() {
   );
 }
 
-function Toast({ message, onDone }) {
-  useEffect(() => {
-    const timer = setTimeout(onDone, 3000);
-    return () => clearTimeout(timer);
-  }, [onDone]);
-
-  return <div className="auth-toast" role="status" aria-live="polite">{message}</div>;
-}
-
 function LeftPanel() {
   return (
     <div className="auth-left" aria-hidden="true">
@@ -94,7 +85,8 @@ export default function AuthPage() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [toast, setToast] = useState(null);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [providerError, setProviderError] = useState(false);
   const [staggerRevealed, setStaggerRevealed] = useState(false);
   const formRef = useRef(null);
 
@@ -166,6 +158,29 @@ export default function AuthPage() {
     });
     setStaggerRevealed(true);
   }, [isSignup]);
+
+  useEffect(() => {
+    let active = true;
+    authApi.getProviders()
+      .then((providers) => {
+        if (active) setGoogleEnabled(providers.google === true);
+      })
+      .catch(() => {
+        if (active) setProviderError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (new URLSearchParams(location.search || '').has('oauthError')) {
+      setErrors((previous) => ({
+        ...previous,
+        server: 'Google sign-in could not be completed. Try again or use your email and password.',
+      }));
+    }
+  }, [location.search]);
 
   return (
     <div className="auth-page">
@@ -274,13 +289,21 @@ export default function AuthPage() {
                 </button>
               </div>
 
-              <div className="auth-divider auth-stagger" aria-hidden="true"><span />or<span /></div>
-
-              <div className="auth-oauth auth-stagger">
-                <button type="button" className="auth-btn-oauth" onClick={() => setToast('Google sign-in is not available yet.')}>
-                  <GoogleMark />Continue with Google
-                </button>
-              </div>
+              {providerError && (
+                <p className="auth-provider-error auth-stagger" role="status">
+                  Google sign-in is temporarily unavailable. You can still use your email and password.
+                </p>
+              )}
+              {googleEnabled && (
+                <>
+                  <div className="auth-divider auth-stagger" aria-hidden="true"><span />or<span /></div>
+                  <div className="auth-oauth auth-stagger">
+                    <a className="auth-btn-oauth" href={authApi.googleLoginUrl()}>
+                      <GoogleMark />Continue with Google
+                    </a>
+                  </div>
+                </>
+              )}
 
               <p className="auth-footer-link auth-stagger">
                 {isSignup ? <>Already have an account? <Link to="/login">Log in</Link></> : <>New here? <Link to="/signup">Create an account</Link></>}
@@ -290,7 +313,6 @@ export default function AuthPage() {
         </div>
       </div>
 
-      {toast && <Toast message={toast} onDone={() => setToast(null)} />}
     </div>
   );
 }

@@ -350,7 +350,8 @@
 
 .auth-eye-btn:focus-visible,
 .auth-footer-link a:focus-visible,
-.auth-terms a:focus-visible {
+.auth-terms a:focus-visible,
+.auth-btn-oauth:focus-visible {
   outline: 2px solid #6b8edc;
   outline-offset: 2px;
 }
@@ -432,7 +433,7 @@
 }
 
 .auth-btn-oauth {
-  min-height: 40px;
+  min-height: 44px;
   gap: 9px;
   padding: 0 14px;
   border: 1px solid #d6d7db;
@@ -441,12 +442,21 @@
   color: #434449;
   font-size: 11px;
   font-weight: 600;
+  text-decoration: none;
   transition: border-color 160ms ease, background 160ms ease;
 }
 
 .auth-btn-oauth:hover {
   border-color: #9ca0a8;
   background: #fafafa;
+}
+
+.auth-provider-error {
+  margin: 0;
+  color: #6b4c00;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .auth-provider-icon {
@@ -511,20 +521,6 @@
 
 @keyframes auth-spin {
   to { transform: rotate(360deg); }
-}
-
-.auth-toast {
-  position: fixed;
-  bottom: 28px;
-  left: 50%;
-  z-index: 9000;
-  padding: 11px 22px;
-  transform: translateX(-50%);
-  border-radius: 10px;
-  background: #111113;
-  color: #fff;
-  font-size: 13px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
 @media (max-width: 900px) {

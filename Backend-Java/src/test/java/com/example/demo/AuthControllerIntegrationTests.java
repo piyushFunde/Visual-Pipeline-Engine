@@ -19,7 +19,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "app.auth.google.client-id=",
+        "app.auth.google.client-secret="
+})
 @AutoConfigureMockMvc
 class AuthControllerIntegrationTests {
 
@@ -96,6 +99,23 @@ class AuthControllerIntegrationTests {
     @Test
     void currentAccountRequiresAnAuthenticatedSession() throws Exception {
         mockMvc.perform(get("/auth/me"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void reportsGoogleSignInDisabledWhenCredentialsAreMissing() throws Exception {
+        mockMvc.perform(get("/auth/providers"))
+                .andExpect(status().isOk())
+                .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                        .isEqualTo("{\"google\":false}"));
+    }
+
+    @Test
+    void passwordLoginRejectsAccountsWithoutAPassword() throws Exception {
+        String email = "google-" + UUID.randomUUID() + "@example.com";
+        accountRepository.saveAndFlush(new AccountEntity(email, "Google User", null));
+
+        performPost("/auth/login", Map.of("email", email, "password", "any-password"))
                 .andExpect(status().isUnauthorized());
     }
 

@@ -220,8 +220,12 @@ Accepts a pipeline graph as JSON and returns per-node and total estimates. The r
 - `POST /auth/register` — accepts JSON `{ "name": "...", "email": "...", "password": "..." }`; name is required and passwords must be at least 8 characters. Creates an account and starts a session.
 - `POST /auth/login` — accepts the same JSON credentials and starts a session for an existing account.
 - `GET /auth/me` — returns the account for the current session.
+- `GET /auth/providers` — returns enabled external sign-in providers.
+- Google OAuth login is available at `/oauth2/authorization/google` when configured.
 
 Passwords are stored as PBKDF2 hashes. The browser session uses a credentialed cookie; the API currently allows the frontend origin `http://localhost:3000`.
+
+Google sign-in is optional and appears when the backend has `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` configured. In Google Cloud, register the backend callback URI `http://localhost:8081/login/oauth2/code/google` as an authorized redirect URI. Set `FRONTEND_URL` to the frontend origin when deploying outside local development; it also configures the allowed CORS origin. Successful sign-in returns to its `/dashboard` route. Google accounts must have a verified email; an existing account with that email is linked automatically. For a cross-site frontend/backend deployment, set `SESSION_COOKIE_SAME_SITE=None` and `SESSION_COOKIE_SECURE=true` over HTTPS; same-site hosting is recommended.
 
 ## Running the Project
 
