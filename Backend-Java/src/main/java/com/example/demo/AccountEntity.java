@@ -19,7 +19,7 @@ public class AccountEntity {
     @Column(length = 120)
     private String displayName;
 
-    @Column(nullable = false)
+    @Column
     private String passwordHash;
 
     protected AccountEntity() {}
