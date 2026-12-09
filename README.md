@@ -156,6 +156,15 @@ Accepts a pipeline graph as JSON and returns per-node and total estimates. The r
 Passwords are stored as PBKDF2 hashes. The browser session uses a credentialed cookie; the API currently allows the frontend origin `http://localhost:3000`.
 
 ## Running the Project
+
+### Current Application Status
+
+As of 2026-12-09:
+- The React frontend is running successfully at `http://localhost:3000`.
+- The Spring Boot backend is configured for `http://localhost:8081`, but it is not currently running.
+- Start the backend before using authentication, saving/loading pipelines, execution, tests, validation, or estimates.
+- Backend verification passes: 11 tests, 0 failures, 0 errors.
+
 ### Frontend
 ```bash
 cd Frontend
