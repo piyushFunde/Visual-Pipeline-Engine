@@ -34,6 +34,20 @@ export function logout() {
   return request('/auth/logout', {});
 }
 
+/** GET /auth/providers */
+export async function getProviders() {
+  const res = await fetch(`${BASE}/auth/providers`, {
+    method: 'GET',
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error(`Unable to load sign-in providers (${res.status})`);
+  return res.json();
+}
+
+export function googleLoginUrl() {
+  return `${BASE}/oauth2/authorization/google`;
+}
+
 /** GET /auth/me – restore session */
 export async function getMe() {
   const res = await fetch(`${BASE}/auth/me`, {
